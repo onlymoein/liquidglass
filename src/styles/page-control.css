@@ -1,59 +1,125 @@
-/* Page control */
+/* Page control
+
+   Measured on iOS 27.2 (iPhone 17 simulator): UIPageControl draws its dots 7.67 points across on a
+   17.67-point pitch, inside a capsule 25.67 points tall with 14 points before the first dot and after
+   the last. The capsule isn't glass: it's iOS's thin material (UIBlurEffect .systemThinMaterial), a
+   flat frost with no rim. Its colour is fitted to what the simulator drew over white, black, grey and
+   pure red, green and blue. */
+
+:where(:root, [data-theme="light"]) {
+  --lg-thin-material: rgb(241 241 241 / 0.646);
+  --lg-thin-saturate: 1.7;
+  --lg-thin-opaque: #f6f6f6;
+}
+
+:where([data-theme="dark"]) {
+  --lg-thin-material: rgb(48 48 48 / 0.645);
+  --lg-thin-saturate: 1.46;
+  --lg-thin-opaque: #1f1f1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) {
+    --lg-thin-material: rgb(48 48 48 / 0.645);
+    --lg-thin-saturate: 1.46;
+    --lg-thin-opaque: #1f1f1f;
+  }
+}
 
 .lg-page-control {
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 13px;
-  color: var(--lg-foreground);
+  height: 25.667px;
+  padding: 0 10px;
+  border-radius: 12.833px;
+  background: var(--lg-thin-material);
+  -webkit-backdrop-filter: blur(10px) saturate(var(--lg-thin-saturate));
+  backdrop-filter: blur(10px) saturate(var(--lg-thin-saturate));
 }
 
-.lg-page-control:not(.lg-glass) {
+/* Without the capsule it's the "minimal" control, meant to sit over a photo: the current dot white
+   and the others white at 45%, in either mode. Its box is the dots alone, 9.67 points tall, as
+   iOS's is; the buttons reach past it so each is still easy to press. */
+.lg-page-control:not([data-platter]) {
+  height: 9.667px;
   padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lg-page-control:not([data-platter]) > .lg-page-dots {
+  margin: -8px -4px;
 }
 
 .lg-page-dots {
-  display: flex;
-  align-items: center;
+  position: relative;
+  flex: none;
+  width: calc(var(--lg-dots) * 17.667px);
+  height: 25.667px;
+  overflow: clip;
 }
 
 .lg-page-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 26px;
+  width: 17.667px;
+  height: 100%;
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
   cursor: pointer;
+  transform: translateX(calc(var(--lg-dot-x) * 17.667px));
+  transition: transform 250ms var(--lg-ease);
   -webkit-tap-highlight-color: transparent;
 }
 
 .lg-page-dot::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 7.667px;
+  height: 7.667px;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0.3;
+  /* Black at a quarter in light mode, white at a quarter in dark; the current page is white in both. */
+  background: var(--lg-page-dot, color-mix(in srgb, var(--lg-foreground) 25%, transparent));
+  transform: scale(var(--lg-dot-scale));
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    background-color 250ms var(--lg-ease),
+    transform 250ms var(--lg-ease);
 }
 
-.lg-page-dot[aria-current="page"]::before {
-  opacity: 1;
+.lg-page-control:not([data-platter]) .lg-page-dot::before {
+  background: var(--lg-page-dot, rgb(255 255 255 / 0.45));
+}
+
+.lg-page-control .lg-page-dot[aria-current="page"]::before {
+  background: var(--lg-page-dot-current, #fff);
 }
 
 .lg-page-dot:active::before {
-  transform: scale(0.85);
+  transform: scale(calc(var(--lg-dot-scale) * 0.85));
 }
 
 .lg-page-dot:focus-visible {
   outline: 2px solid var(--lg-ring);
   outline-offset: -2px;
   border-radius: 8px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-page-control[data-platter] {
+    background: var(--lg-thin-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-page-dot,
+  .lg-page-dot::before {
+    transition: none;
+  }
 }

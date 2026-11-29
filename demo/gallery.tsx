@@ -92,8 +92,8 @@ function Pages() {
   const [page, setPage] = useState(1);
   return (
     <div className="stack center">
-      <PageControl aria-label="Photos" count={5} value={page} onValueChange={setPage} />
-      <output className="readout">Page {page + 1} of 5</output>
+      <PageControl aria-label="Photos" count={12} value={page} onValueChange={setPage} />
+      <output className="readout">Page {page + 1} of 12</output>
     </div>
   );
 }
@@ -291,9 +291,9 @@ const TILES: Tile[] = [
   },
   {
     title: "PageControl",
-    how: "Dots on a capsule of glass; click one or use the arrow keys.",
+    how: "Dots on iOS's frosted capsule; past eight pages the end dots shrink. Click one or use the arrow keys.",
     demo: <Pages />,
-    code: `<PageControl aria-label="Photos" count={5} value={page} onValueChange={setPage} />`,
+    code: `<PageControl aria-label="Photos" count={12} value={page} onValueChange={setPage} />`,
   },
   {
     title: "Alert",
