@@ -5,10 +5,11 @@ import { useStyles } from "./internal/styles";
 
 export type SearchFieldProps = Omit<InputProps, "type">;
 
+/** iOS 27's magnifier, fitted to the SF Symbol iOS 27.2 draws in a search field. */
 const magnifier = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden>
-    <circle cx="7" cy="7" r="4.75" />
-    <path d="m10.5 10.5 3.25 3.25" />
+  <svg viewBox="0 0 20.667 19.333" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden>
+    <circle cx="8.8" cy="8.2" r="5.9" strokeWidth={1.75} />
+    <path d="m13.07 12.27 4.43 4.23" strokeWidth={2.5} />
   </svg>
 );
 
