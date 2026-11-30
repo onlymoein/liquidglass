@@ -20,7 +20,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   onValueChange?: (value: string) => void;
   /** Shown before the text, such as a person or envelope glyph. */
   icon?: ReactNode;
-  /** `glass` floats over content; `fill` is the plain field iOS puts under a large title. */
+  /** `glass` floats over content, and is what iOS 27 draws everywhere, under a large title too; `fill` is
+   * the plain grey field iOS 18 and earlier put under a large title. */
   variant?: "glass" | "fill";
 }
 
@@ -58,8 +59,9 @@ export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInp
             inputRef.current?.focus();
           }}
         >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden>
-            <path d="m4.5 4.5 7 7m0-7-7 7" />
+          {/* iOS 27's filled circle with the cross cut out, so the glass shows through it. */}
+          <svg viewBox="0 0 20 20" fill="currentColor" fillRule="evenodd" aria-hidden>
+            <path d="M1.4 10a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0-17.2 0ZM13.27 11.89A.97.97 0 0 1 11.89 13.27L10 11.38 8.11 13.27A.97.97 0 0 1 6.73 11.89L8.62 10 6.73 8.11A.97.97 0 0 1 8.11 6.73L10 8.62 11.89 6.73A.97.97 0 0 1 13.27 8.11L11.38 10Z" />
           </svg>
         </button>
       ) : null}
