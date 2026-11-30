@@ -103,3 +103,47 @@ test("the frosted capsule is drawn unless glass is false", () => {
   rerender(<PageControl count={3} glass={false} />);
   expect(container.querySelector(".lg-page-control")!.hasAttribute("data-platter")).toBe(false);
 });
+
+test("End keeps its focus waiting while a controlled owner takes a few frames to move the page", async () => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const onValueChange = vi.fn();
+  const { rerender } = render(<PageControl aria-label="Photos" count={30} value={0} onValueChange={onValueChange} />);
+  const first = screen.getByRole("button", { name: "Page 1 of 30" });
+  first.focus();
+  fireEvent.keyDown(first, { key: "End" });
+  expect(onValueChange).toHaveBeenLastCalledWith(29);
+  await frame();
+  await frame();
+  expect(document.activeElement).toBe(first);
+  rerender(<PageControl aria-label="Photos" count={30} value={29} onValueChange={onValueChange} />);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Page 30 of 30" }));
+});
+
+test("a page drawn late doesn't take focus that has moved elsewhere", () => {
+  const { rerender } = render(
+    <>
+      <PageControl aria-label="Photos" count={30} value={0} />
+      <button type="button">Elsewhere</button>
+    </>,
+  );
+  fireEvent.keyDown(screen.getByRole("button", { name: "Page 1 of 30" }), { key: "End" });
+  const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+  elsewhere.focus();
+  rerender(
+    <>
+      <PageControl aria-label="Photos" count={30} value={29} />
+      <button type="button">Elsewhere</button>
+    </>,
+  );
+  expect(document.activeElement).toBe(elsewhere);
+});
+
+test("the capsule follows --lg-transparency and turns solid for Reduce Transparency and Increase Contrast", () => {
+  render(<PageControl count={3} />);
+  const css = document.querySelector('style[data-liquidglass="page-control"]')!.textContent!;
+  expect(css).toMatch(/\.lg-page-control\s*\{[^}]*background:\s*color-mix\([^;]*var\(--lg-transparency, 0\.5\)[^;]*var\(--lg-thin-material\)/);
+  expect(css).toMatch(
+    /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\)\s*\{\s*\.lg-page-control\[data-platter\]\s*\{[^}]*background:\s*var\(--lg-thin-opaque\);[^}]*backdrop-filter:\s*none/,
+  );
+  expect(css).toMatch(/@media \(prefers-contrast: more\)\s*\{\s*\.lg-page-control\[data-platter\]\s*\{[^}]*box-shadow/);
+});

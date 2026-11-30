@@ -33,7 +33,12 @@
   height: 25.667px;
   padding: 0 10px;
   border-radius: 12.833px;
-  background: var(--lg-thin-material);
+  /* --lg-transparency below 0.5 turns the frost opaque, as it tints glass. */
+  background: color-mix(
+    in srgb,
+    var(--lg-thin-opaque) calc(clamp(0, (0.5 - var(--lg-transparency, 0.5)) * 2, 1) * 100%),
+    var(--lg-thin-material)
+  );
   -webkit-backdrop-filter: blur(10px) saturate(var(--lg-thin-saturate));
   backdrop-filter: blur(10px) saturate(var(--lg-thin-saturate));
 }
@@ -109,11 +114,19 @@
   border-radius: 8px;
 }
 
-@media (prefers-reduced-transparency: reduce) {
+/* Reduce Transparency and Increase Contrast make the capsule solid, whatever transparency the app
+   sets, as they make glass fully tinted; Increase Contrast also outlines it, as it does glass. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .lg-page-control[data-platter] {
     background: var(--lg-thin-opaque);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lg-page-control[data-platter] {
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--lg-foreground) 45%, transparent);
   }
 }
 

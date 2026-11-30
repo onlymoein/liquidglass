@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type ForwardRefExoticComponent,
@@ -56,6 +57,19 @@ export const PageControl: ForwardRefExoticComponent<PageControlProps & RefAttrib
   const pages = Math.max(0, Math.floor(count));
   const current = Math.min(Math.max(value, 0), Math.max(pages - 1, 0));
   const shown = useRef(0);
+  const row = useRef<HTMLDivElement>(null);
+  // The page a key asked to focus, held until its dot is drawn: a controlled owner may take a while.
+  const pending = useRef<number | null>(null);
+  const focusPending = () => {
+    const page = pending.current;
+    const dot = page === null ? null : row.current?.querySelector<HTMLElement>(`[data-page="${page}"]:not([aria-hidden])`);
+    if (!dot) return;
+    pending.current = null;
+    // Only if focus is still on the dots, or was lost when the old dot went away.
+    const active = document.activeElement;
+    if (!active || active === document.body || row.current!.contains(active)) dot.focus();
+  };
+  useLayoutEffect(focusPending);
   const first = (shown.current = pageWindow(pages, current, shown.current));
   const before = first > 0;
   const after = first + VISIBLE < pages;
@@ -77,7 +91,10 @@ export const PageControl: ForwardRefExoticComponent<PageControlProps & RefAttrib
         data-page={page}
         tabIndex={page === current ? 0 : -1}
         style={{ "--lg-dot-x": page - first, "--lg-dot-scale": scale } as CSSProperties}
-        onClick={() => go(page)}
+        onClick={() => {
+          pending.current = null;
+          go(page);
+        }}
       />,
     );
   }
@@ -86,16 +103,14 @@ export const PageControl: ForwardRefExoticComponent<PageControlProps & RefAttrib
     if (next === undefined) return;
     event.preventDefault();
     const page = Math.min(Math.max(next, 0), pages - 1);
+    // A page far off, as End can reach, has a dot only once the moved window is drawn.
+    pending.current = page;
+    focusPending();
     go(page);
-    const row = event.currentTarget;
-    const dot = () => row.querySelector<HTMLElement>(`[data-page="${page}"]`);
-    // A page far off, as End can reach, has a dot only once React has drawn the moved window.
-    if (dot()) dot()!.focus();
-    else requestAnimationFrame(() => dot()?.focus());
   };
   return (
     <div ref={ref} role="group" className={cx("lg-page-control", className)} data-platter={glass || undefined} {...props}>
-      <div className="lg-page-dots" style={{ "--lg-dots": Math.min(pages, VISIBLE) } as CSSProperties} onKeyDown={keys}>
+      <div ref={row} className="lg-page-dots" style={{ "--lg-dots": Math.min(pages, VISIBLE) } as CSSProperties} onKeyDown={keys}>
         {dots}
       </div>
     </div>
