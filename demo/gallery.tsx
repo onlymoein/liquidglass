@@ -178,8 +178,18 @@ function Bar() {
         <SegmentedControl aria-label="Edge" value={edge} onValueChange={setEdge} items={[{ value: "uniform", label: "Uniform" }, { value: "soft", label: "Soft" }, { value: "none", label: "None" }]} />
       </Toolbar>
       <div className="scroll-fill">
-        {["Scroll", "under", "the", "toolbar"].map((word) => <p key={word}>{word}</p>)}
+        {["Scroll", "under", "the", "toolbars"].map((word) => <p key={word}>{word}</p>)}
       </div>
+      <Toolbar aria-label="Message" placement="bottom">
+        <ToolbarGroup aria-label="File">
+          <Button aria-label="Copy" icon={stroke(icons.copy)} />
+          <Button aria-label="Delete" icon={stroke(icons.trash)} />
+          <Button aria-label="Share" icon={stroke(icons.share)} />
+        </ToolbarGroup>
+        <ToolbarGroup aria-label="More actions">
+          <Button aria-label="More" icon={stroke(icons.more, 3)} />
+        </ToolbarGroup>
+      </Toolbar>
     </div>
   );
 }
@@ -345,7 +355,7 @@ const TILES: Tile[] = [
   },
   {
     title: "Toolbar",
-    how: "Scroll this panel, and compare the three edges. Arrow keys move between the actions.",
+    how: "Scroll this panel, and compare the three edges. The bottom bar floats as Mail's does, with nothing frosted under it. Arrow keys move between the actions.",
     demo: <Bar />,
     wide: true,
     bare: true,
@@ -353,6 +363,16 @@ const TILES: Tile[] = [
   <ToolbarGroup aria-label="Actions">
     <Button>Share</Button>
     <Button>Edit</Button>
+  </ToolbarGroup>
+</Toolbar>
+{/* …what scrolls… */}
+<Toolbar aria-label="Message" placement="bottom">
+  <ToolbarGroup aria-label="File">
+    <Button aria-label="Delete" icon={<TrashIcon />} />
+    <Button aria-label="Share" icon={<ShareIcon />} />
+  </ToolbarGroup>
+  <ToolbarGroup aria-label="More actions">
+    <Button aria-label="More" icon={<MoreIcon />} />
   </ToolbarGroup>
 </Toolbar>`,
   },
