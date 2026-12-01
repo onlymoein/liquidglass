@@ -100,4 +100,17 @@ describe("dependencies", () => {
     const found = Object.entries(packages).filter(([path]) => path.endsWith("node_modules/basic-ftp"));
     for (const [, entry] of found) expect(atLeast(entry.version, [6, 2, 4])).toBe(true);
   });
+
+  // glob 13.0.5 to 14.0.5 expands braces in `ignore` patterns without the limit it puts on
+  // the pattern itself (GHSA-qxr8-q827-836c). Lighthouse's Sentry plugin asks for ^14.0.3,
+  // so the lockfile, not an override, is what keeps it on 14.0.6 or later.
+  test("resolves no glob in the lockfile to a version with unbounded ignore braces", () => {
+    const packages: Record<string, { version: string }> = JSON.parse(lock).packages;
+    const found = Object.entries(packages).filter(([path]) => path.endsWith("node_modules/glob"));
+    expect(found.length).toBeGreaterThan(0);
+    for (const [path, entry] of found) {
+      const affected = atLeast(entry.version, [13, 0, 5]) && !atLeast(entry.version, [14, 0, 6]);
+      expect(affected, `${path}@${entry.version}`).toBe(false);
+    }
+  });
 });
