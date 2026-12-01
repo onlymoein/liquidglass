@@ -52,7 +52,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | --- | --- | --- |
 | `Glass` | A plain piece of glass to put anything on | any `div` props |
 | `Button` | Glass or filled button | `variant: "glass" \| "filled"`, `size: "small" \| "regular" \| "large"` (28/36/52 pt), `icon`, `tint` (any CSS colour), `destructive` |
-| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under | `edge: "uniform" \| "soft" \| "none"`. Buttons in one `ToolbarGroup` share one piece of glass |
+| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under, or floats at the bottom (Mail, Notes) | `edge: "uniform" \| "soft" \| "none"` (top only), `placement: "top" \| "bottom"`. Buttons in one `ToolbarGroup` share one piece of glass |
 | `NavigationBar` | A screen's top bar: back button, actions, large title that slides into the bar | `title` (required), `onBack`, `backLabel`, `leading`, `trailing`, `large` (default true), `level` |
 | `TabBar` | Tabs with a lens that follows the finger | `items: { value, label, icon?, href? }[]`, `value`, `onValueChange`, `minimized`, `onExpand`, `link` (e.g. Next.js `Link`) |
 | `Switch` | On/off | `checked`, `defaultChecked`, `onCheckedChange` |
@@ -104,7 +104,8 @@ for a router's navigate, and ⌘, Ctrl, Shift or the middle button opens a new t
 Placement rules that matter:
 
 - `Toolbar` and `NavigationBar` go **first inside the element that scrolls**; they stick to its
-  top. Don't wrap them in `position: fixed`.
+  top. A `Toolbar` with `placement="bottom"` goes **last** and sticks to its bottom. Don't wrap
+  them in `position: fixed`.
 - `Menu`, `Sheet`, `Alert` and `ContextMenu` open in the top layer, so clipping and `z-index`
   around them don't matter.
 - In a `Sheet`, drags that start on a slider, a text field, or anything marked
@@ -159,7 +160,7 @@ Placement rules that matter:
 | Glass is invisible or plain grey | Nothing colourful behind it, an ancestor with `filter`/`opacity`/`mask`/`backdrop-filter` is the backdrop root, or it's nested in other glass |
 | Edge doesn't bend | Safari or Firefox (expected); in Chromium, a CSP blocking `blob:` images, or `--lg-refraction: 0` |
 | Lens doesn't match a new `--lg-*` value | Those are read at measure time; resize or remount the glass |
-| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element |
+| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element (a bottom one must be the last, and never frosts) |
 | A drag inside a `Sheet` moves the sheet | Mark the element `data-lg-no-sheet-drag` |
 | Styles missing in a test or SSR snapshot | Styles are inserted on first client render; import `@onlymoein/liquidglass/styles.css` |
 

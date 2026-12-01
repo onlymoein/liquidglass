@@ -168,7 +168,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `SegmentedControl` | A row of choices with a thumb that lifts into a lens under a finger | ✓ | ✓ |
 | `Menu` | A menu that grows out of its button | ✓ | ✓ |
 | `TabBar` | Tabs with a lens that follows the finger | ✓ | ✓ |
-| `Toolbar`, `ToolbarGroup` | A bar of actions that frosts as content scrolls under it | ✓ | |
+| `Toolbar`, `ToolbarGroup` | A bar of actions at the top that frosts as content scrolls under it, or floating at the bottom | ✓ | |
 | `NavigationBar` | A screen's top bar: back button, actions, a large title that slides into the bar | ✓ | |
 | `Input`, `SearchField` | Text fields set in glass | ✓ | |
 | `ContextMenu` | A menu that opens when you hold something down or right-click it | ✓ | |
@@ -200,6 +200,8 @@ import { Button, Toolbar, ToolbarGroup } from "@onlymoein/liquidglass";
 ```
 
 Put it first inside whatever scrolls; it sticks to the top. Buttons in one group share a piece of glass. When content scrolls under the bar, a frosted band fades in, as on iOS 27. Use `edge="soft"` for iOS 26's lighter blur, or `edge="none"` for neither. The arrow keys move between actions.
+
+`placement="bottom"` makes the bar Mail's and Notes': put it last inside whatever scrolls, and it floats over the bottom edge with 48-point glass 28 points in from the sides and bottom, as measured on iOS 27.2. A lone icon is a 48-point circle. Nothing under it is frosted, as on iOS, and taps between its pieces of glass reach the content.
 
 #### NavigationBar
 
