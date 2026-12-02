@@ -46,6 +46,7 @@
   --lg-menu-destructive: #dc1e30;
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
+  --lg-progress-track: rgb(120 120 128 / 0.2);
   --lg-on: #34c759;
   --lg-fill: #0088ff;
   --lg-ring: rgb(0 0 0 / 0.4);
@@ -94,6 +95,7 @@
   --lg-fill-edge: 70%, #fff;
   --lg-track: rgb(235 235 245 / 0.3);
   --lg-rail: rgb(255 255 255 / 0.1);
+  --lg-progress-track: rgb(120 120 128 / 0.36);
   --lg-on: #30d158;
   --lg-fill: #0091ff;
   --lg-ring: rgb(255 255 255 / 0.5);
@@ -142,6 +144,7 @@
     --lg-fill-edge: 70%, #fff;
     --lg-track: rgb(235 235 245 / 0.3);
     --lg-rail: rgb(255 255 255 / 0.1);
+    --lg-progress-track: rgb(120 120 128 / 0.36);
     --lg-on: #30d158;
     --lg-fill: #0091ff;
     --lg-ring: rgb(255 255 255 / 0.5);
