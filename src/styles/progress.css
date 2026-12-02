@@ -1,20 +1,28 @@
 /* Progress */
 
+/* Measured on iOS 27.2 (a 300pt ProgressView): a 4pt capsule track in the system fill, and a
+   fill that is a capsule too, as wide as the value, never narrower than 8pt, and gone at 0. It
+   runs 2% darker at the top of its 4pt to the accent at the bottom. */
 .lg-progress {
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--lg-fill-subtle);
+  background: var(--lg-progress-track);
 }
 
 .lg-progress-fill {
   display: block;
+  width: max(8px, calc(var(--lg-progress) * 100%));
   height: 100%;
-  border-radius: inherit;
-  background: var(--lg-fill);
-  transform: scaleX(var(--lg-progress));
-  transform-origin: 0 0;
-  transition: transform 300ms var(--lg-ease);
+  border-radius: 2px;
+  background: linear-gradient(rgb(0 0 0 / 0.02), transparent), var(--lg-fill);
+  transition:
+    width 300ms var(--lg-ease),
+    opacity 300ms var(--lg-ease);
+}
+
+.lg-progress[aria-valuenow="0"] .lg-progress-fill {
+  opacity: 0;
 }
 
 .lg-spinner {

@@ -22,7 +22,7 @@ export const Progress: ForwardRefExoticComponent<ProgressProps & RefAttributes<H
   ProgressProps
 >(function Progress({ value, className, style, ...props }, ref) {
   useStyles(["menu", menuCss], ["progress", progressCss]);
-  const amount = Math.min(1, Math.max(0, value));
+  const amount = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
   return (
     <div
       ref={ref}
