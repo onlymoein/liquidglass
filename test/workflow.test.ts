@@ -113,4 +113,31 @@ describe("dependencies", () => {
       expect(affected, `${path}@${entry.version}`).toBe(false);
     }
   });
+
+  // minimatch 7.4.0 to 11.0.7 compiles long wildcard patterns in quadratic time, mis-escapes,
+  // and keeps large brace expansions in a global cache (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4,
+  // GHSA-hqmv-qgp3-jx75). Lighthouse's Sentry plugin reaches it through glob 14, so the
+  // lockfile keeps it on 11.0.8 or later. The 3.x line used by rimraf is not affected.
+  test("resolves no minimatch in the lockfile to an affected 7.4 to 11.0.7 version", () => {
+    const packages: Record<string, { version: string }> = JSON.parse(lock).packages;
+    const found = Object.entries(packages).filter(([path]) => path.endsWith("node_modules/minimatch"));
+    expect(found.length).toBeGreaterThan(0);
+    for (const [path, entry] of found) {
+      const affected = atLeast(entry.version, [7, 4, 0]) && !atLeast(entry.version, [11, 0, 8]);
+      expect(affected, `${path}@${entry.version}`).toBe(false);
+    }
+  });
+
+  // ws 8.0.0 to 8.22.2 answers pings without a bound on the pongs it queues, so a peer can
+  // exhaust memory (GHSA-37g9-w4hg-h9qr). puppeteer-core drives Chrome over it in the
+  // performance run; the lockfile keeps it on 8.23.0 or later.
+  test("resolves no ws in the lockfile to a version with unbounded pongs", () => {
+    const packages: Record<string, { version: string }> = JSON.parse(lock).packages;
+    const found = Object.entries(packages).filter(([path]) => path.endsWith("node_modules/ws"));
+    expect(found.length).toBeGreaterThan(0);
+    for (const [path, entry] of found) {
+      const affected = atLeast(entry.version, [8, 0, 0]) && !atLeast(entry.version, [8, 23, 0]);
+      expect(affected, `${path}@${entry.version}`).toBe(false);
+    }
+  });
 });
