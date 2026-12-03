@@ -3,15 +3,23 @@
 .lg-slider {
   position: relative;
   width: 100%;
-  height: 40px;
+  /* iOS 27.2 lays a slider out 31pt tall, track and thumb on its middle (measured on the
+     simulator). The touch target stays 44pt: it reaches past the box, as the Switch's does. */
+  height: 31px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
+.lg-slider::before {
+  content: "";
+  position: absolute;
+  inset: -6.5px 0;
+}
+
 .lg-slider-track {
   position: absolute;
-  inset: 17px 0 auto;
+  inset: 12.5px 0 auto;
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
@@ -30,7 +38,7 @@
 }
 
 .lg-slider-thumb {
-  top: 1.5px;
+  top: -3px;
   left: calc((100% - 37px) * var(--lg-progress) - 11px);
   width: 59px;
   height: 38.3px;
@@ -38,10 +46,12 @@
 }
 
 .lg-slider input {
-  position: relative;
+  position: absolute;
+  inset: -4.5px 0 auto;
   z-index: 1;
   display: block;
   width: 100%;
+  /* Taller than the box, centred on it, so the 31pt box keeps a 40pt target. */
   height: 40px;
   margin: 0;
   background: transparent;
