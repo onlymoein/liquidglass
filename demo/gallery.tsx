@@ -139,6 +139,7 @@ function Fields() {
   return (
     <div className="stack wide">
       <SearchField aria-label="Search" placeholder="Search" />
+      <SearchField aria-label="Search the library" placement="toolbar" />
       <Input aria-label="Name" placeholder="Name" />
     </div>
   );
@@ -320,9 +321,10 @@ const TILES: Tile[] = [
   },
   {
     title: "SearchField, Input",
-    how: "Text fields set in glass.",
+    how: "Text fields set in glass. The toolbar one is the field iOS floats in the bottom toolbar.",
     demo: <Fields />,
     code: `<SearchField aria-label="Search" placeholder="Search" />
+<SearchField aria-label="Search the library" placement="toolbar" />
 <Input aria-label="Name" placeholder="Name" />`,
   },
   {
