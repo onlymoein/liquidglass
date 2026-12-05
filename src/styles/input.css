@@ -1,10 +1,14 @@
 /* Input
 
-   Measured on iOS 27.2 (iPhone 17 simulator), in a UISearchBar, a search field under a large title
-   and one in the bottom toolbar: a capsule of glass 44 points tall, the magnifier 20.67 by 19.33
-   points, 12 points in and drawn in the text colour, the text 17 points (medium in a search field)
-   starting 39.67 points in, and the clear button a 20-point filled circle in the text colour, its
-   centre 24.33 points from the end. */
+   Measured on iOS 27.2 (iPhone 17 simulator), in a UISearchBar and a search field under a large title:
+   a capsule of glass 44 points tall, the magnifier 20.67 by 19.33 points, 12 points in and drawn in the
+   text colour, the text 17 points (medium in a search field) starting 39.67 points in, and the clear
+   button a 20-point filled circle in the text colour, its centre 24.33 points from the end.
+
+   The field in the bottom toolbar (`placement="toolbar"`) is the same inside and 48 points tall: on a 402-point
+   screen it is 346 wide, 28 points in from each side and 28 above the bottom, with the magnifier 12
+   points in, the text 40.67 in (an 8-point gap after the magnifier, not 7) and the clear circle 13.33
+   from the end (not 14.33). */
 
 /* The placeholder is ink of the text colour at a fixed strength, so it takes up the glass's colour as
    iOS's does: over the field's own frost iOS 27.2 drew it 149 on 253 in light mode and 109 on 32 in
@@ -36,6 +40,18 @@
   color: var(--lg-foreground);
   font-size: 17px;
   transition: background-color 200ms ease;
+}
+
+/* The bottom toolbar's field: 48 points tall, and as wide as the bar it floats in. */
+.lg-input[data-placement="toolbar"] {
+  gap: 8px;
+  max-width: none;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.lg-input[data-placement="toolbar"] .lg-input-clear {
+  margin-right: -9px;
 }
 
 .lg-input:has(> .lg-input-icon) {
