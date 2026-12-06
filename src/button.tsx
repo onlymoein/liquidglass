@@ -26,13 +26,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   destructive?: boolean;
   /** Any CSS colour. Tints a glass button's label, or a filled button's fill. */
   tint?: string;
+  /** Sets the label in semibold, as iOS does the confirming button of a toolbar ("Done", "Save"). */
+  bold?: boolean;
 }
 
 export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>> = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   ButtonProps
 >(function Button(
-  { icon, variant = "glass", size = "regular", destructive, tint, children, className, style, type = "button", ...props },
+  { icon, variant = "glass", size = "regular", destructive, tint, bold, children, className, style, type = "button", ...props },
   forwardedRef,
 ) {
   useStyles(["button", buttonCss]);
@@ -51,6 +53,7 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
       data-size={size === "regular" ? undefined : size}
       data-destructive={destructive ? "" : undefined}
       data-tint={tint ? "" : undefined}
+      data-bold={bold ? "" : undefined}
       style={tint ? ({ ...style, "--lg-tint": tint } as CSSProperties) : style}
       {...props}
     >

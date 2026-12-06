@@ -24,6 +24,10 @@
     color 200ms ease;
 }
 
+.lg-button[data-bold] {
+  font-weight: 600;
+}
+
 .lg-button[data-size="small"] {
   height: 30px;
   padding: 0 10px;
