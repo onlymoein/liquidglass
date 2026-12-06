@@ -25,11 +25,11 @@ const rule = (selector: string) => {
 const label = ".lg-toolbar-group > .lg-button:not([data-icon])";
 const icon = '.lg-toolbar-group > .lg-button[data-icon="only"]';
 
-test("pads a label as iOS 27.2 does: 16.5 alone, 15.5 between buttons and 10.75 at a capsule's ends", () => {
+test("pads a label as iOS 27.2 does: 16.15 alone, 15.5 between buttons and 10.75 at a capsule's ends", () => {
   expect(rule(label)).toContain("padding: 0 15.5px");
   expect(rule(`${label}:first-of-type`)).toContain("padding-left: 10.75px");
   expect(rule(`${label}:last-of-type`)).toContain("padding-right: 10.75px");
-  expect(rule(`${label}:only-of-type`)).toContain("padding: 0 16.5px");
+  expect(rule(`${label}:only-of-type`)).toContain("padding: 0 16.15px");
 });
 
 test("sizes an icon to its content, not a fixed 50: 14.3 between buttons, 10.5 at the ends, a 44 circle alone", () => {

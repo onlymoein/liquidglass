@@ -199,7 +199,7 @@ import { Button, Toolbar, ToolbarGroup } from "@onlymoein/liquidglass";
 </Toolbar>
 ```
 
-Put it first inside whatever scrolls; it sticks to the top. Buttons in one group share a piece of glass. When content scrolls under the bar, a frosted band fades in, as on iOS 27. Use `edge="soft"` for iOS 26's lighter blur, or `edge="none"` for neither. The arrow keys move between actions.
+Put it first inside whatever scrolls; it sticks to the top. Buttons in one group share a piece of glass, and their labels are medium weight as on iOS; `bold` sets the confirming one (`<Button bold>Done</Button>`) in semibold. When content scrolls under the bar, a frosted band fades in, as on iOS 27. Use `edge="soft"` for iOS 26's lighter blur, or `edge="none"` for neither. The arrow keys move between actions.
 
 #### NavigationBar
 
