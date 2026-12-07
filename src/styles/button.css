@@ -86,7 +86,6 @@
 
 .lg-button:disabled {
   background-color: var(--lg-glass);
-  opacity: 0.35;
   cursor: default;
 }
 
@@ -103,7 +102,7 @@
 }
 
 /* Opaque, with its own edge in its own colour rather than the glass's rim. */
-.lg-button[data-variant="filled"] {
+.lg-button[data-variant="filled"]:where(:not(:disabled)) {
   --lg-button-fill: var(--lg-tint, var(--lg-fill));
   --lg-tone: none;
   --lg-curve: initial;
@@ -114,7 +113,7 @@
     0 0 0 0.67px color-mix(in srgb, var(--lg-button-fill) var(--lg-fill-edge));
 }
 
-.lg-button[data-variant="filled"]::before {
+.lg-button[data-variant="filled"]:where(:not(:disabled))::before {
   display: none;
 }
 
@@ -122,8 +121,7 @@
   color: #fff;
 }
 
-.lg-button[data-variant="filled"],
-.lg-button[data-variant="filled"]:disabled {
+.lg-button[data-variant="filled"]:where(:not(:disabled)) {
   background-color: color-mix(
     in srgb,
     color-mix(in srgb, var(--lg-button-fill) calc(100% - var(--lg-fill-shade)), #000) var(--lg-fill-alpha),
@@ -144,6 +142,23 @@
   .lg-button[data-variant="filled"]:hover:is(:active, [data-pressed]) {
     background-color: color-mix(in srgb, var(--lg-button-fill) 88%, #fff);
   }
+}
+
+/* Disabled, iOS keeps the glass as it is and greys the label, whatever its tint. A filled
+   button gives up its colour too: it's glass again, under a thin grey. These come after
+   the hover rules, so a pointer doesn't light one up. */
+.lg-button:disabled {
+  color: var(--lg-disabled-ink);
+}
+
+.lg-button[data-variant="filled"]:disabled {
+  background-color: var(--lg-glass);
+  background-image: linear-gradient(var(--lg-disabled-fill), var(--lg-disabled-fill));
+}
+
+/* A picture doesn't take the label's colour, so it fades instead. */
+.lg-button:disabled > img {
+  opacity: 0.35;
 }
 
 .lg-button:focus-visible,

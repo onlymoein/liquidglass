@@ -21,6 +21,19 @@ function Buttons() {
   );
 }
 
+function Disabled() {
+  return (
+    <div className="stack wide">
+      <div className="line">
+        <Button disabled>Save</Button>
+        <Button variant="filled" disabled>Send</Button>
+        <Switch aria-label="Roaming" defaultChecked disabled />
+      </div>
+      <Slider aria-label="Brightness" defaultValue={40} disabled />
+    </div>
+  );
+}
+
 function MenuDemo() {
   const [sort, setSort] = useState("Name");
   const choice = (label: string) => ({ label, checked: sort === label, keepOpen: true, onSelect: () => setSort(label) });
@@ -324,6 +337,15 @@ const TILES: Tile[] = [
     demo: <Fields />,
     code: `<SearchField aria-label="Search" placeholder="Search" />
 <Input aria-label="Name" placeholder="Name" />`,
+  },
+  {
+    title: "Disabled",
+    how: "As on iOS, glass stays glass and only the label greys. Filled buttons give up their colour.",
+    demo: <Disabled />,
+    code: `<Button disabled>Save</Button>
+<Button variant="filled" disabled>Send</Button>
+<Switch aria-label="Roaming" defaultChecked disabled />
+<Slider aria-label="Brightness" defaultValue={40} disabled />`,
   },
   {
     title: "TabBar",
