@@ -5,6 +5,10 @@
   --lg-secondary: rgb(0 0 0 / 0.58);
   --lg-grabber: rgb(0 0 0 / 0.33);
   --lg-press-ink: rgb(0 0 0 / 0.77);
+  /* Disabled, as iOS 27's: a label on glass, the veil a filled button keeps, a stepper's spent end. */
+  --lg-disabled-ink: rgb(0 0 0 / 0.31);
+  --lg-disabled-fill: rgb(130 142 151 / 0.255);
+  --lg-tertiary: rgb(60 60 67 / 0.3);
   --lg-transparency: 0.5;
   /* How strong the rim's lines are. */
   --lg-shine: 1;
@@ -58,6 +62,9 @@
   --lg-secondary: rgb(255 255 255 / 0.6);
   --lg-grabber: rgb(255 255 255 / 0.3);
   --lg-press-ink: rgb(255 255 255);
+  --lg-disabled-ink: rgb(255 255 255 / 0.23);
+  --lg-disabled-fill: rgb(139 154 165 / 0.2);
+  --lg-tertiary: rgb(235 235 245 / 0.3);
   --lg-glass-tinted: rgb(30 30 32 / 0.95);
   --lg-glass-active: rgb(255 255 255 / 0.3);
   --lg-edge: transparent;
@@ -106,6 +113,9 @@
     --lg-secondary: rgb(255 255 255 / 0.6);
     --lg-grabber: rgb(255 255 255 / 0.3);
     --lg-press-ink: rgb(255 255 255);
+    --lg-disabled-ink: rgb(255 255 255 / 0.23);
+    --lg-disabled-fill: rgb(139 154 165 / 0.2);
+    --lg-tertiary: rgb(235 235 245 / 0.3);
     --lg-glass-tinted: rgb(30 30 32 / 0.95);
     --lg-glass-active: rgb(255 255 255 / 0.3);
     --lg-edge: transparent;

@@ -95,9 +95,18 @@
   opacity: 0.6;
 }
 
+/* One choice that can't be made is a faint label; a control with none to make fades whole. */
 .lg-segment:disabled {
-  opacity: 0.35;
+  opacity: 0.2;
   cursor: default;
+}
+
+.lg-segmented:not(:has(.lg-segment:enabled)) {
+  opacity: 0.5;
+}
+
+.lg-segmented:not(:has(.lg-segment:enabled)) > .lg-segment {
+  opacity: 1;
 }
 
 .lg-segment:focus-visible,

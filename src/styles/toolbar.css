@@ -84,7 +84,7 @@
 
 /* Only a mouse lights a button under it: a touch browser keeps hover on whatever was tapped. */
 @media (hover: hover) and (pointer: fine) {
-  .lg-toolbar-group > .lg-button:not([data-variant="filled"]):hover {
+  .lg-toolbar-group > .lg-button:not([data-variant="filled"]):hover:where(:enabled) {
     background-color: var(--lg-glass-active);
   }
 }
