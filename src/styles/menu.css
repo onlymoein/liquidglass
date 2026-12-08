@@ -206,9 +206,15 @@
   color: var(--lg-destructive-ink);
 }
 
+/* After the red, so a destructive row that can't be chosen is as grey as the rest. */
 .lg-menu-item:disabled {
-  opacity: 0.38;
+  color: var(--lg-disabled-ink);
   cursor: default;
+}
+
+/* A picture can't take the grey, so it fades. */
+.lg-menu-item:disabled > img {
+  opacity: 0.35;
 }
 
 .lg-menu-separator {

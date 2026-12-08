@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import { Button, SegmentedControl, Stepper, Switch } from "../src";
+import { Button, Input, Menu, SearchField, SegmentedControl, Stepper, Switch } from "../src";
 
 /** What the stylesheet's rules outside media queries give an element, in the order they're written. */
 function declared(element: Element, property: string): string[] {
@@ -68,4 +68,41 @@ test("a stepper's spent end takes the tertiary ink", () => {
   const less = screen.getByRole("button", { name: "Decrease" });
   expect(declared(less, "color").at(-1)).toBe("var(--lg-tertiary)");
   expect(declared(less, "opacity")).toEqual([]);
+});
+
+test("a disabled text field is not faded: iOS draws it like any other", () => {
+  render(
+    <>
+      <Input aria-label="Name" disabled />
+      <SearchField aria-label="Search" defaultValue="glass" disabled />
+    </>,
+  );
+  for (const input of [screen.getByRole("textbox", { name: "Name" }), screen.getByRole("searchbox", { name: "Search" })]) {
+    expect((input as HTMLInputElement).disabled).toBe(true);
+    expect(declared(input.closest(".lg-input")!, "opacity")).toEqual([]);
+    // Safari fades a disabled input itself unless told not to.
+    expect(declared(input, "opacity")).toEqual(["1"]);
+  }
+});
+
+test("a disabled menu row greys its ink, destructive or not, and doesn't fade", () => {
+  render(
+    <Menu
+      aria-label="Options"
+      items={[
+        { label: "Pin" },
+        { label: "Rename", disabled: true },
+        { label: "Delete", destructive: true, disabled: true },
+        { label: "Share", disabled: true, icon: <img alt="" src="share.png" /> },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Options" }));
+  const row = (name: string) => screen.getByRole("menuitem", { name });
+  for (const name of ["Rename", "Delete", "Share"]) {
+    expect(declared(row(name), "opacity")).toEqual([]);
+    expect(declared(row(name), "color").at(-1)).toBe("var(--lg-disabled-ink)");
+  }
+  expect(declared(row("Pin"), "color").at(-1)).toBe("inherit");
+  expect(declared(row("Share").querySelector("img")!, "opacity")).toEqual(["0.35"]);
 });
