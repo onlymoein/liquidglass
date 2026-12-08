@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
+import { Profiler, useState } from "react";
 import { expect, test, vi } from "vitest";
 
 import { TabBarSearch } from "../src";
@@ -102,6 +102,23 @@ test("names the circle, the field and the tabs as asked", () => {
 test("keeps the width the tabs have at rest, so that they can shrink and grow back", () => {
   const offset = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(189);
   render(<TabBarSearch items={items} />);
+  expect(root().style.getPropertyValue("--lg-tabs-width")).toBe("189px");
+  offset.mockRestore();
+});
+
+test("measuring the tabs renders nothing again, and keeps the caller's own style", () => {
+  const offset = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(189);
+  const phases: string[] = [];
+  const bar = (opacity: number) => (
+    <Profiler id="bar" onRender={(_, phase) => phases.push(phase)}>
+      <TabBarSearch items={items} style={{ opacity }} />
+    </Profiler>
+  );
+  const { rerender } = render(bar(1));
+  // A render from the measuring would show here as a "nested-update".
+  expect(phases).toEqual(["mount"]);
+  rerender(bar(0.5));
+  expect(root().style.opacity).toBe("0.5");
   expect(root().style.getPropertyValue("--lg-tabs-width")).toBe("189px");
   offset.mockRestore();
 });

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type JSX } from "react";
+import { useEffect, useLayoutEffect, useRef, type ElementType, type HTMLAttributes, type JSX } from "react";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -61,7 +61,6 @@ export function TabBarSearch({
   placeholder = "Search",
   tabsLabel = "Tabs",
   className,
-  style,
   ...props
 }: TabBarSearchProps): JSX.Element {
   useStyles(["tab-bar-search", tabBarSearchCss]);
@@ -71,15 +70,17 @@ export function TabBarSearch({
   const trigger = useRef<HTMLButtonElement>(null);
   const [searching, setSearching] = useControllable(searchingProp, defaultSearching, onSearchingChange);
   const [query, setQuery] = useControllable(queryProp, defaultQuery, onQueryChange);
-  // The width the tabs have at rest, so that they can shrink to the icon and grow back.
-  const [width, setWidth] = useState<number>();
   const was = useRef(searching);
 
+  // The width the tabs have at rest, so that they can shrink to the icon and grow back. It's set on
+  // the element rather than kept as state: a render from a layout effect makes React run every effect
+  // at once, before anything watching the page has seen the new elements, so glass would miss a
+  // `data-liquidglass-backdrop` that such a watcher adds.
   useLayoutEffect(() => {
     const bar = tabs.current?.firstElementChild as HTMLElement | null | undefined;
     if (!bar) return;
     const measure = () => {
-      if (bar.offsetWidth) setWidth(bar.offsetWidth);
+      if (bar.offsetWidth) root.current?.style.setProperty("--lg-tabs-width", `${bar.offsetWidth}px`);
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -107,7 +108,6 @@ export function TabBarSearch({
       className={cx("lg-tab-search", className)}
       data-searching={searching ? "" : undefined}
       data-minimized={minimized && !searching ? "" : undefined}
-      style={{ ...style, "--lg-tabs-width": width === undefined ? undefined : `${width}px` } as CSSProperties}
       {...props}
     >
       <div ref={tabs} className="lg-tab-search-tabs">
