@@ -39,3 +39,12 @@ test("stays on screen when its trigger has scrolled partly out of view", () => {
   expect(place.top).toBe(EDGE);
   expect(place.side).toBe("bottom");
 });
+
+test("keeps the side it's told to, as long as it fits, whichever side it would have taken", () => {
+  const trigger = { left: 300, top: 100, width: 40, height: 40 };
+  expect(placeMenu(trigger, menu, "end", screen).side).toBe("bottom");
+  expect(placeMenu(trigger, menu, "end", screen, "top")).toEqual({ left: 120, top: 140 - 132, side: "top", height: 132, scrolls: true });
+  const low = { left: 300, top: 700, width: 40, height: 40 };
+  expect(placeMenu(low, menu, "end", screen).side).toBe("top");
+  expect(placeMenu(low, menu, "end", screen, "bottom")).toMatchObject({ side: "bottom", top: 700, height: 92, scrolls: true });
+});
