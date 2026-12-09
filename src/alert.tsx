@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -27,7 +27,7 @@ export interface AlertField {
   defaultValue?: string;
   type?: "text" | "password" | "email" | "number" | "url" | "tel" | "search";
   autoComplete?: string;
-  /** Read out in place of the placeholder. */
+  /** Read out in place of the placeholder. A field with neither is named by the alert's title, so give each of several one. */
   "aria-label"?: string;
 }
 
@@ -61,6 +61,8 @@ export function Alert({ open: openProp, defaultOpen = false, onOpenChange, title
     setOpen(false);
   };
   const { phase, finished } = useModal(dialogRef, open, () => {
+    // A cancel that can't be chosen can't be reached by Escape either.
+    if (cancel?.disabled) return;
     cancel?.onSelect?.(values);
     setOpen(false);
   });
@@ -69,10 +71,11 @@ export function Alert({ open: openProp, defaultOpen = false, onOpenChange, title
     done.current = finished;
   });
 
-  // Fields start from their defaults each time the alert opens.
+  // Fields start from their defaults each time the alert opens: those it has now, even if they changed
+  // while it was closed. In a layout effect, so what was typed last time is never painted.
   const closed = phase === "closed";
-  useEffect(() => {
-    if (closed) setValues(initial(fields));
+  useLayoutEffect(() => {
+    setValues(initial(fields));
   }, [closed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -123,6 +126,7 @@ export function Alert({ open: openProp, defaultOpen = false, onOpenChange, title
                       placeholder={field.placeholder}
                       autoComplete={field.autoComplete}
                       aria-label={field["aria-label"] ?? field.placeholder}
+                      aria-labelledby={(field["aria-label"] ?? field.placeholder) ? undefined : "lg-alert-title"}
                       value={values[index] ?? ""}
                       onChange={(event) => {
                         const typed = event.currentTarget.value;

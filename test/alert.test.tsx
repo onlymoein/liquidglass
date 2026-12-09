@@ -140,3 +140,37 @@ test("an alert without fields is as before", () => {
   expect(document.querySelector(".lg-alert-fields")).toBeNull();
   expect(document.querySelector(".lg-alert-card")?.hasAttribute("data-fields")).toBe(false);
 });
+
+test("Escape does not run a cancel action that is disabled, and leaves the alert open", () => {
+  const cancel = vi.fn();
+  const onOpenChange = vi.fn();
+  render(
+    <Alert open onOpenChange={onOpenChange} title="Delete?" actions={[{ label: "Cancel", role: "cancel", disabled: true, onSelect: cancel }, { label: "Delete" }]} />,
+  );
+  fireEvent(dialog(), new Event("cancel", { cancelable: true }));
+  expect(cancel).not.toHaveBeenCalled();
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
+
+test("fields reopen from the defaults they have now, not the ones they had when it closed", () => {
+  vi.useFakeTimers();
+  const actions = [{ label: "Cancel", role: "cancel" as const }];
+  const { rerender } = render(<Alert open title="Rename" fields={[{ placeholder: "Name", defaultValue: "Box" }]} actions={actions} />);
+  rerender(<Alert open={false} title="Rename" fields={[{ placeholder: "Name", defaultValue: "Box" }]} actions={actions} />);
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+  expect(dialog().dataset.phase).toBe("closed");
+  // The default changes while it is shut.
+  rerender(<Alert open={false} title="Rename" fields={[{ placeholder: "Name", defaultValue: "Crate" }]} actions={actions} />);
+  rerender(<Alert open title="Rename" fields={[{ placeholder: "Name", defaultValue: "Crate" }]} actions={actions} />);
+  expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Crate");
+  vi.useRealTimers();
+});
+
+test("a field with no label or placeholder is named by the alert's title", () => {
+  render(<Alert open title="Rename item" fields={[{}, { placeholder: "Note" }, { "aria-label": "Tag" }]} actions={[{ label: "Cancel", role: "cancel" }]} />);
+  expect(screen.getByRole("textbox", { name: "Rename item" })).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: "Note" })).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: "Tag" })).toBeTruthy();
+});
