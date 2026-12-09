@@ -89,6 +89,15 @@
   height: 14px;
 }
 
-.lg-input:has(input:disabled) {
-  opacity: 0.35;
+/* iOS draws a disabled field like any other. Safari on iPhone fades a disabled input by itself,
+   so that is undone here. */
+.lg-input input:disabled {
+  opacity: 1;
+}
+
+/* High-contrast mode isn't iOS: there a field that can't be used has to say so. */
+@media (forced-colors: active) {
+  .lg-input:has(input:disabled) {
+    opacity: 0.35;
+  }
 }

@@ -206,9 +206,31 @@
   color: var(--lg-destructive-ink);
 }
 
+/* After the red, so a destructive row that can't be chosen is as grey as the rest. */
 .lg-menu-item:disabled {
-  opacity: 0.38;
+  color: var(--lg-disabled-ink);
   cursor: default;
+}
+
+/* A picture can't take the grey, so it fades. So does an SVG that paints in a colour of its own
+   instead of currentColor: the ink greys the rest. */
+.lg-menu-item:disabled > img,
+.lg-menu-item:disabled
+  > svg:is(
+    [fill]:not([fill="none"], [fill="currentColor"], [fill="inherit"]),
+    [stroke]:not([stroke="none"], [stroke="currentColor"], [stroke="inherit"]),
+    [style*="fill"],
+    [style*="stroke"]
+  ),
+.lg-menu-item:disabled
+  > svg
+  :is(
+    [fill]:not([fill="none"], [fill="currentColor"], [fill="inherit"]),
+    [stroke]:not([stroke="none"], [stroke="currentColor"], [stroke="inherit"]),
+    [style*="fill"],
+    [style*="stroke"]
+  ) {
+  opacity: 0.35;
 }
 
 .lg-menu-separator {
