@@ -274,6 +274,23 @@ test("lists its items from the bottom when it opens upward, as iOS does", () => 
   expect(onB).not.toHaveBeenCalled();
 });
 
+test("opens on the side it listed its rows for, though they measure a little shorter reversed", () => {
+  // A heading that comes first has 4 points less above it, so the reversed list is 4 shorter, and
+  // the room below is between the two: measured as written there isn't enough, reversed there is.
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+    if (!this.classList.contains("lg-menu-card")) return 40;
+    return this.querySelector(".lg-menu-plate + *")?.classList.contains("lg-menu-heading") ? 200 : 204;
+  });
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const box = this.hasAttribute("aria-haspopup") ? { left: 100, top: window.innerHeight - 208, width: 100, height: 40 } : { left: 0, top: 0, width: 0, height: 0 };
+    return { ...box, right: box.left + box.width, bottom: box.top + box.height, x: box.left, y: box.top, toJSON() {} } as DOMRect;
+  });
+  render(<Menu aria-label="Options" items={[{ label: "A" }, "separator", { heading: "Sort" }, { label: "B" }]} />);
+  open();
+  expect(listed()).toEqual(["Sort", "B", "-", "A"]);
+  expect(screen.getByRole("menu", { hidden: true }).getAttribute("data-side")).toBe("top");
+});
+
 test("lists its items in their own order when it opens downward", () => {
   render(<Menu aria-label="Options" items={[{ label: "A" }, "separator", { label: "B" }, { label: "C" }]} />);
   open();

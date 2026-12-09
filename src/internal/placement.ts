@@ -25,13 +25,15 @@ export const EDGE = 8;
  * As on iOS, the menu covers its trigger: it starts at the trigger's top and grows down, or,
  * when there isn't room below, starts at its bottom and grows up. It centres on the trigger, or lines
  * up with its leading or trailing edge, then moves in from the window's edge if it would cross
- * it. A menu taller than either side takes the bigger one and scrolls.
+ * it. A menu taller than either side takes the bigger one and scrolls. A `side` that's given is
+ * kept, for a menu whose items are already laid out for it.
  */
 export function placeMenu(
   trigger: Rect,
   menu: { width: number; height: number },
   align: "start" | "center" | "end",
   viewport: { width: number; height: number },
+  side?: "bottom" | "top",
 ): Placement {
   const lined =
     align === "end"
@@ -42,12 +44,12 @@ export function placeMenu(
   const left = Math.max(EDGE, Math.min(lined, viewport.width - EDGE - menu.width));
   const below = viewport.height - EDGE - Math.max(trigger.top, EDGE);
   const above = Math.min(trigger.top + trigger.height, viewport.height - EDGE) - EDGE;
-  const side = menu.height <= below || below >= above ? "bottom" : "top";
-  const room = Math.max(0, side === "bottom" ? below : above);
+  const grows = side ?? (menu.height <= below || below >= above ? "bottom" : "top");
+  const room = Math.max(0, grows === "bottom" ? below : above);
   const height = Math.min(menu.height, room);
   const top =
-    side === "bottom"
+    grows === "bottom"
       ? Math.max(trigger.top, EDGE)
       : Math.min(trigger.top + trigger.height, viewport.height - EDGE) - height;
-  return { left, top, side, height, scrolls: menu.height > room };
+  return { left, top, side: grows, height, scrolls: menu.height > room };
 }

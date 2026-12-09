@@ -201,7 +201,7 @@ const viewport = () => ({
 });
 
 // The menu measured at its own size, and where it goes over its trigger. It has to be in the top layer.
-function placed(trigger: HTMLElement, card: HTMLElement) {
+function placed(trigger: HTMLElement, card: HTMLElement, side?: "bottom" | "top") {
   card.style.left = "0px";
   card.style.top = "0px";
   card.style.setProperty("--lg-menu-min-width", `${trigger.offsetWidth}px`);
@@ -211,6 +211,7 @@ function placed(trigger: HTMLElement, card: HTMLElement) {
     { width: card.offsetWidth, height: card.offsetHeight },
     card.dataset.align as "start" | "center" | "end",
     viewport(),
+    side,
   );
   return { start, place };
 }
@@ -319,7 +320,9 @@ export function Menu({
     const plate = plateRef.current!;
 
     // Measured again at its own size, now in the order it's listed in, then placed over the trigger.
-    const { start, place } = placed(trigger, card);
+    // Its side stays the one it was first measured to take, which the order was chosen for: the
+    // rows can differ by a few points once reversed, and must not tip it over to the other side.
+    const { start, place } = placed(trigger, card, opensUp ? "top" : "bottom");
     card.dataset.side = place.side;
     if (place.scrolls) {
       card.dataset.scrolls = "";
