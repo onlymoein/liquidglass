@@ -52,7 +52,9 @@ const MOST_LISTED = 200;
 export function tickValues(ticks: boolean | readonly number[] | undefined, min: number, max: number, step: number): number[] {
   if (!ticks || !(max > min)) return [];
   if (ticks === true) {
-    const count = Math.round((max - min) / step);
+    // The input stops at the last step it can reach, which is short of `max` when the steps don't divide
+    // the range; the nudge keeps 0.1 steps over 0 to 1 from floating-point lands on 9 instead of 10.
+    const count = Math.floor((max - min) / step + 1e-9);
     if (!(step > 0) || !(count >= 1) || count > MOST_TICKS) return [];
     return Array.from({ length: count + 1 }, (_, index) => Number((min + index * step).toFixed(6)));
   }

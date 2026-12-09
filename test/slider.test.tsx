@@ -73,6 +73,15 @@ test("`ticks` marks every step, from the minimum to the maximum", () => {
   expect(marks.map((mark) => mark.style.getPropertyValue("--lg-at"))).toEqual(["0", "0.5", "1"]);
 });
 
+test("`ticks` stops at the last step the input can reach, never past the maximum", () => {
+  expect(tickValues(true, 0, 1, 0.34)).toEqual([0, 0.34, 0.68]);
+  expect(tickValues(true, 0, 10, 3)).toEqual([0, 3, 6, 9]);
+  // Steps that don't add up exactly in floating point still reach their end.
+  expect(tickValues(true, 0, 1, 0.1)).toHaveLength(11);
+  expect(tickValues(true, 0, 1, 0.1).at(-1)).toBe(1);
+  expect(Math.max(...tickValues(true, 0, 0.9, 0.3))).toBe(0.9);
+});
+
 test("steps too many to tell apart get no ticks", () => {
   expect(tickValues(true, 0, 100, 1)).toEqual([]);
   expect(tickValues(true, 0, 50, 1)).toHaveLength(51);
