@@ -232,7 +232,7 @@ import { ScrollEdge, TabBar } from "@onlymoein/liquidglass";
 <TabBar aria-label="Sections" items={items} />
 ```
 
-Put it last inside whatever scrolls, and when content runs under the bottom of the screen, a frosted band fades in beneath the tab bar or bottom toolbar, as on iOS. It fades out again once the scroll reaches the end. `edge="soft"` is iOS 26's lighter blur, `size` is how tall the band is in pixels (100 by default: the bar, then a 24px fade), and `side="top"` goes first and guards the top for a bar that isn't a `Toolbar`, which frosts its own edge. Reduce Transparency swaps the blur for a plain fade.
+Put it last inside whatever scrolls, and when content runs under the bottom of the screen, a frosted band fades in beneath the tab bar or bottom toolbar, as on iOS. It fades out again once the scroll reaches the end. `edge="soft"` is iOS 26's lighter blur, `size` is how tall the band is in pixels (100 by default: the bar, then a 24px fade), and `side="top"` goes first and guards the top for a bar that isn't a `Toolbar`, which frosts its own edge. Reduce Transparency swaps the blur for a plain fade. The band is at stacking level 0, so a bar that comes after it in the page paints over it; a bar that comes before it needs a `z-index` of 1 or more.
 
 #### Menu
 

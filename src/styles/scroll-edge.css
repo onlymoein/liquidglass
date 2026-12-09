@@ -1,9 +1,11 @@
 /* Scroll edge */
 
-/* No height of its own: it sticks to an end of what scrolls, and the band hangs off it. */
+/* No height of its own: it sticks to an end of what scrolls, and the band hangs off it. It is
+   level 0, not above it: a bar floating over the content (a positioned sibling after it, or a
+   Toolbar, which is level 1) must paint over the band, not under it. */
 .lg-scroll-edge {
   position: sticky;
-  z-index: 1;
+  z-index: 0;
   height: 0;
   pointer-events: none;
 }

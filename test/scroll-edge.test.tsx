@@ -155,3 +155,15 @@ test("stops listening and leaves nothing behind when it unmounts", () => {
   unmount();
   expect(band.hasAttribute("data-active")).toBe(false);
 });
+
+test("sits at the bottom of the stack, so a bar floating over it paints above the band", () => {
+  render(
+    <div style={{ overflowY: "auto" }}>
+      <ScrollEdge data-testid="band" />
+    </div>,
+  );
+  const level = getComputedStyle(screen.getByTestId("band")).zIndex;
+  // A sibling bar that is positioned but sets no level is level auto, and it paints over level 0
+  // when it comes later. The band must never be above that, or it tints and blurs the bar.
+  expect(level).toBe("0");
+});
