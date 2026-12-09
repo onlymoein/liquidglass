@@ -187,3 +187,16 @@ test("in a wider window, lines up with its button's leading edge, kept inside", 
   expect(placeCalendar(button(900, 100), card, wide).left).toBe(1024 - 16 - 320);
   expect(placeCalendar(button(400, 100), card, wide, true).left).toBe(400 + 128 - 320);
 });
+
+test("a disabled picker is left out of a form's data, as any disabled control is", () => {
+  const picked = new Date(2026, 10, 26);
+  const { container } = render(
+    <form>
+      <DatePicker locale="en-US" defaultValue={picked} aria-label="Delivery" name="delivery" disabled />
+      <DatePicker locale="en-US" defaultValue={picked} aria-label="Return" name="back" />
+    </form>,
+  );
+  const data = new FormData(container.querySelector("form")!);
+  expect(data.has("delivery")).toBe(false);
+  expect(data.get("back")).toBe("2026-11-26");
+});

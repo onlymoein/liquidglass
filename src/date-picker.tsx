@@ -315,7 +315,7 @@ export function DatePicker({
       >
         {text}
       </button>
-      {name ? <input type="hidden" name={name} value={isoDay(value)} /> : null}
+      {name ? <input type="hidden" name={name} value={isoDay(value)} disabled={disabled} /> : null}
       <dialog
         ref={dialogRef}
         className="lg-modal lg-date"
