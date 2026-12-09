@@ -434,3 +434,73 @@ test("a submenu that's gone from the items goes from the screen", () => {
   rerender(<Menu aria-label="Options" items={[{ label: "Pin" }]} open />);
   expect(screen.queryByRole("menu", { name: "Sort by" })).toBeNull();
 });
+
+test("a submenu that's gone from the items is forgotten, so one that comes back there starts shut", () => {
+  const { rerender } = render(<Menu aria-label="Options" items={sortItems()} open />);
+  const row = () => screen.getByRole("menuitem", { name: "Sort by" });
+  fireEvent.click(row());
+  expect(screen.getByRole("menu", { name: "Sort by" })).toBeTruthy();
+
+  rerender(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Sort by" }]} open />);
+  expect(screen.queryByRole("menu", { name: "Sort by" })).toBeNull();
+  expect(row().hasAttribute("aria-expanded")).toBe(false);
+
+  // The same place is a submenu again, and it wasn't asked for.
+  rerender(<Menu aria-label="Options" items={sortItems()} open />);
+  expect(screen.queryByRole("menu", { name: "Sort by" })).toBeNull();
+  expect(row().getAttribute("aria-expanded")).toBe("false");
+});
+
+test("an open submenu is fitted to the window again when it's resized", () => {
+  const height = window.innerHeight;
+  // jsdom has no layout, so say where the menu and its row are and how tall the submenu would be.
+  const box = (top: number, left = 0, width = 0, tall = 0) => new DOMRect(left, top, width, tall);
+  const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.classList.contains("lg-menu-card")) return box(100, 20, 200, 300);
+    if (this.getAttribute("data-path") === "1") return box(130, 20, 200, 40);
+    return box(0);
+  });
+  const natural = 500;
+  const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+    if (!this.classList.contains("lg-menu-sub")) return 0;
+    const limit = parseFloat(this.querySelector<HTMLElement>(".lg-menu-content")!.style.maxHeight);
+    return Number.isNaN(limit) ? natural : Math.min(natural, limit);
+  });
+  const wide = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains("lg-menu-sub") ? 200 : 0;
+  });
+  const resize = (to: number) => {
+    window.innerHeight = to;
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+  };
+
+  try {
+    window.innerHeight = 800;
+    render(<Menu aria-label="Options" items={sortItems()} open />);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
+    const sub = screen.getByRole("menu", { name: "Sort by" });
+    const content = sub.querySelector<HTMLElement>(".lg-menu-content")!;
+    // Over its row, 15 points above it, with room to spare.
+    expect(sub.style.top).toBe("15px");
+    expect(sub.hasAttribute("data-scrolls")).toBe(false);
+
+    // A shorter window: it's held to the room, and slides up to stay on the screen.
+    resize(400);
+    expect(sub.hasAttribute("data-scrolls")).toBe(true);
+    expect(content.style.maxHeight).toBe("384px");
+    expect(sub.style.top).toBe("-92px");
+
+    // The window grows back, and it's as it was.
+    resize(800);
+    expect(sub.hasAttribute("data-scrolls")).toBe(false);
+    expect(content.style.maxHeight).toBe("");
+    expect(sub.style.top).toBe("15px");
+  } finally {
+    window.innerHeight = height;
+    rect.mockRestore();
+    tall.mockRestore();
+    wide.mockRestore();
+  }
+});

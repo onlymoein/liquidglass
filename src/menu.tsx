@@ -286,6 +286,18 @@ export function Menu({
     refocus.current = true;
   }, [open]);
 
+  // A submenu whose row has gone from the items is dropped, not just left unseen: kept, it'd
+  // come up open, unasked, if a submenu came to be at its place again.
+  useLayout(() => {
+    setSubs((all) => {
+      const kept = all.filter((sub) => {
+        const entry = entryAt(items, sub.path);
+        return isItem(entry) && Array.isArray(entry.items);
+      });
+      return kept.length === all.length ? all : kept;
+    });
+  }, [items]);
+
   useEffect(() => {
     if (phase === "open") morphRef.current?.set(1);
     if (phase === "leaving") morphRef.current?.set(0);

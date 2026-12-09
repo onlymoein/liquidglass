@@ -142,38 +142,67 @@ export function Submenu({ item, path, open, keyboard, opened, onGone }: SubmenuP
 
     // Placed at its own size, over the row, and kept on the screen.
     const edge = 8;
-    const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
-    const cardBox = card.getBoundingClientRect();
-    const behindBox = behind.getBoundingClientRect();
-    const rowBox = row?.getBoundingClientRect() ?? behindBox;
-    const room = view.height - edge * 2;
-    if (sub.offsetHeight > room) {
-      sub.dataset.scrolls = "";
-      content.style.maxHeight = `${room}px`;
-    }
-    const width = sub.offsetWidth;
-    const height = Math.min(sub.offsetHeight, room);
     const upward = card.dataset.side === "top";
-    let top = rowBox.top - cardBox.top - LIFT;
-    if (upward) top = Math.min(top, behindBox.bottom - cardBox.top - TUCK - height);
-    top = Math.max(edge - cardBox.top, Math.min(top, view.height - edge - height - cardBox.top));
-    const left = Math.max(edge - cardBox.left, Math.min(0, view.width - edge - width - cardBox.left));
-    sub.style.left = `${left}px`;
-    sub.style.top = `${top}px`;
+    const looks = parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 33;
+    const first = behind.getBoundingClientRect();
+    const rowBox = row?.getBoundingClientRect() ?? first;
+    // Where the row is within what holds it, so it can be found again once the menu has moved.
+    const rel = { x: rowBox.left - first.left, y: rowBox.top - first.top, width: rowBox.width, height: rowBox.height };
+    let width = 0;
+    let height = 0;
+    let radius = 0;
+    let start = 0;
+    let from = { x: 0, y: 0, width: 0, height: 0 };
+    const place = () => {
+      const view = { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
+      const cardBox = card.getBoundingClientRect();
+      const behindBox = behind.getBoundingClientRect();
+      const room = view.height - edge * 2;
+      // Measured at its own height: the window may have grown since it was held to the room.
+      const scrolled = content.scrollTop;
+      delete sub.dataset.scrolls;
+      content.style.maxHeight = "";
+      if (sub.offsetHeight > room) {
+        sub.dataset.scrolls = "";
+        content.style.maxHeight = `${room}px`;
+        content.scrollTop = scrolled;
+      }
+      width = sub.offsetWidth;
+      height = Math.min(sub.offsetHeight, room);
+      const at = { x: behindBox.left + rel.x - cardBox.left, y: behindBox.top + rel.y - cardBox.top };
+      let top = at.y - LIFT;
+      if (upward) top = Math.min(top, behindBox.bottom - cardBox.top - TUCK - height);
+      top = Math.max(edge - cardBox.top, Math.min(top, view.height - edge - height - cardBox.top));
+      const left = Math.max(edge - cardBox.left, Math.min(0, view.width - edge - width - cardBox.left));
+      sub.style.left = `${left}px`;
+      sub.style.top = `${top}px`;
 
-    // The card starts as the row, and ends as itself.
-    const from = { x: rowBox.left - cardBox.left - left, y: rowBox.top - cardBox.top - top, width: rowBox.width, height: rowBox.height };
-    const radius = Math.min(parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 33, width / 2, height / 2);
-    const start = Math.min(from.height / 2, radius);
+      // The card starts as the row, and ends as itself.
+      from = { x: at.x - left, y: at.y - top, width: rel.width, height: rel.height };
+      radius = Math.min(looks, width / 2, height / 2);
+      start = Math.min(from.height / 2, radius);
+    };
+    place();
     // Where the card behind it shrinks to: toward the edge the menu grew from.
-    behind.style.setProperty("--lg-recede-dy", `${((upward ? 1 : -1) * behindBox.height * SHRINK) / 2}px`);
+    behind.style.setProperty("--lg-recede-dy", `${((upward ? 1 : -1) * first.height * SHRINK) / 2}px`);
     parentContent?.toggleAttribute("inert", true);
     // Whichever submenu opened last has the say over how what it covers looks.
     behind.dataset.receder = id;
 
     let stopLens: (() => void) | undefined;
-    // Worked out once, for where it's going.
-    const stopRim = rimAt(surface, width, height, radius);
+    // Worked out for where it's going.
+    let stopRim = rimAt(surface, width, height, radius);
+
+    // The window turning or resizing moves the menu, and what the submenu was kept in is gone:
+    // it's fitted again, to the same row, and its rim is drawn for any new size.
+    const refit = () => {
+      const [was, tall] = [width, height];
+      place();
+      if (width === was && height === tall) return;
+      stopRim();
+      stopRim = rimAt(surface, width, height, radius);
+    };
+    window.addEventListener("resize", refit);
 
     const paint = (p: number) => {
       const x = from.x * (1 - p);
@@ -235,6 +264,7 @@ export function Submenu({ item, path, open, keyboard, opened, onGone }: SubmenuP
     control.current.set(opening.current ? 1 : 0);
 
     return () => {
+      window.removeEventListener("resize", refit);
       spring.stop();
       stopLens?.();
       stopRim();
