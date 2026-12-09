@@ -106,3 +106,57 @@ test("a disabled menu row greys its ink, destructive or not, and doesn't fade", 
   expect(declared(row("Pin"), "color").at(-1)).toBe("inherit");
   expect(declared(row("Share").querySelector("img")!, "opacity")).toEqual(["0.35"]);
 });
+
+test("a disabled menu row fades an SVG icon that brings its own colour, and leaves a currentColor one", () => {
+  render(
+    <Menu
+      aria-label="Options"
+      items={[
+        {
+          label: "Own fill",
+          disabled: true,
+          icon: (
+            <svg viewBox="0 0 24 24">
+              <path fill="#ff3b30" d="M0 0h24v24H0z" />
+            </svg>
+          ),
+        },
+        {
+          label: "Own stroke",
+          disabled: true,
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff">
+              <path d="M0 0h24v24" />
+            </svg>
+          ),
+        },
+        {
+          label: "Styled",
+          disabled: true,
+          icon: (
+            <svg viewBox="0 0 24 24">
+              <path style={{ fill: "red" }} d="M0 0h24v24H0z" />
+            </svg>
+          ),
+        },
+        {
+          label: "Ink",
+          disabled: true,
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M0 0h24v24" />
+            </svg>
+          ),
+        },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Options" }));
+  const icon = (name: string) => screen.getByRole("menuitem", { name }).querySelector("svg")!;
+  expect(declared(icon("Own fill").querySelector("path")!, "opacity")).toEqual(["0.35"]);
+  expect(declared(icon("Own stroke"), "opacity")).toEqual(["0.35"]);
+  expect(declared(icon("Styled").querySelector("path")!, "opacity")).toEqual(["0.35"]);
+  // Drawn in currentColor, it already takes the grey ink: no second fade.
+  expect(declared(icon("Ink"), "opacity")).toEqual([]);
+  expect(declared(icon("Ink").querySelector("path")!, "opacity")).toEqual([]);
+});
