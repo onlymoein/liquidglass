@@ -36,14 +36,9 @@ export interface ContextMenuProps {
   "aria-label"?: string;
 }
 
-// Whether the browser would ring this element, as it does one a keyboard has focused. Where it can't say, it's taken to.
-const ringed = (element: Element) => {
-  try {
-    return element.matches(":focus-visible");
-  } catch {
-    return true;
-  }
-};
+// The rows a key can reach: not disabled, and not hidden by a className of their own, say for one kind of screen.
+const reachable = (card: HTMLElement) =>
+  [...card.querySelectorAll<HTMLElement>(".lg-menu-item:not(:disabled)")].filter((row) => getComputedStyle(row).display !== "none");
 
 const HOLD_MS = 500;
 const GAP = 10;
@@ -68,10 +63,13 @@ export function ContextMenu({ items, open: openProp, defaultOpen = false, onOpen
   });
 
   // A keyboard opens the menu on its first row; a finger or a mouse has no use for that, and it'd come up ringed.
+  // Which it was is what was last done to the element: focus alone can't say, as a mouse click
+  // on an element that a key focused would still find it ringed.
+  const lastInput = useRef<"key" | "pointer">("pointer");
   const byKeyboard = useRef(false);
   const show = () => {
     const held = document.activeElement;
-    byKeyboard.current = held != null && targetRef.current!.contains(held) && ringed(held);
+    byKeyboard.current = lastInput.current === "key" && held != null && targetRef.current!.contains(held);
     setFrom(targetRef.current!.getBoundingClientRect());
     setOpen(true);
   };
@@ -112,7 +110,7 @@ export function ContextMenu({ items, open: openProp, defaultOpen = false, onOpen
   const navigate = (event: ReactKeyboardEvent) => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const rows = [...cardRef.current!.querySelectorAll<HTMLElement>(".lg-menu-item:not(:disabled)")];
+    const rows = reachable(cardRef.current!);
     const index = rows.indexOf(document.activeElement as HTMLElement);
     const down = event.key === "ArrowDown";
     const next =
@@ -151,7 +149,7 @@ export function ContextMenu({ items, open: openProp, defaultOpen = false, onOpen
     springRef.current = spring;
     spring.paint();
     spring.set(1, reducedMotion());
-    if (byKeyboard.current) card.querySelector<HTMLElement>(".lg-menu-item:not(:disabled)")?.focus({ preventScroll: true });
+    if (byKeyboard.current) reachable(card)[0]?.focus({ preventScroll: true });
     return () => {
       spring.stop();
       springRef.current = null;
@@ -174,6 +172,8 @@ export function ContextMenu({ items, open: openProp, defaultOpen = false, onOpen
       <div
         ref={targetRef}
         className={cx("lg-context-target", className)}
+        onPointerDownCapture={() => (lastInput.current = "pointer")}
+        onKeyDownCapture={() => (lastInput.current = "key")}
         onPointerDown={down}
         onPointerMove={moved}
         onPointerUp={cancelHold}

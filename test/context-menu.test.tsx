@@ -133,11 +133,57 @@ test("a keyboard opens it on its first row", () => {
     </ContextMenu>,
   );
   const photo = screen.getByRole("button", { name: "Photo" });
-  // Tab puts focus there as a keyboard does, which a browser rings.
+  // Focus is there as a keyboard puts it, and the menu key is pressed on it.
   photo.focus();
-  vi.spyOn(photo, "matches").mockImplementation((selector) => selector === ":focus-visible");
+  fireEvent.keyDown(photo, { key: "F10", shiftKey: true });
   fireEvent.contextMenu(photo);
   expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "One" }));
+});
+
+test("a right-click opens it with no row focused, though a key had focused the element and it is still ringed", () => {
+  render(
+    <ContextMenu aria-label="Photo" items={[{ label: "One" }, { label: "Two" }]}>
+      <button type="button">Photo</button>
+    </ContextMenu>,
+  );
+  const photo = screen.getByRole("button", { name: "Photo" });
+  photo.focus();
+  vi.spyOn(photo, "matches").mockImplementation((selector) => selector === ":focus-visible");
+  fireEvent.keyDown(photo, { key: "Tab" });
+  // Then the mouse: its press comes before the menu, and says how it was opened.
+  fireEvent.pointerDown(photo, { button: 2, pointerType: "mouse" });
+  fireEvent.contextMenu(photo);
+  expect(document.activeElement).toBe(document.querySelector("dialog"));
+});
+
+test("a row its own className hides is passed over by the arrow keys and the first focus", () => {
+  const style = document.createElement("style");
+  style.textContent = ".gone { display: none; }";
+  document.head.append(style);
+  try {
+    render(
+      <ContextMenu aria-label="Photo" items={[{ label: "One", className: "gone" }, { label: "Two" }, { label: "Three", className: "gone" }, { label: "Four" }]}>
+        <button type="button">Photo</button>
+      </ContextMenu>,
+    );
+    const photo = screen.getByRole("button", { name: "Photo" });
+    photo.focus();
+    fireEvent.keyDown(photo, { key: "ContextMenu" });
+    fireEvent.contextMenu(photo);
+    const row = (name: string) => screen.getByRole("menuitem", { name, hidden: true });
+    expect(document.activeElement).toBe(row("Two"));
+    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+    press("ArrowDown");
+    expect(document.activeElement).toBe(row("Four"));
+    press("ArrowDown");
+    expect(document.activeElement).toBe(row("Two"));
+    press("ArrowUp");
+    expect(document.activeElement).toBe(row("Four"));
+    press("Home");
+    expect(document.activeElement).toBe(row("Two"));
+  } finally {
+    style.remove();
+  }
 });
 
 test("the arrow keys, Home and End move between the enabled rows and wrap round", () => {
