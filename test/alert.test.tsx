@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Profiler } from "react";
 import { expect, test, vi } from "vitest";
 
 import { Alert } from "../src";
@@ -173,4 +174,14 @@ test("a field with no label or placeholder is named by the alert's title", () =>
   expect(screen.getByRole("textbox", { name: "Rename item" })).toBeTruthy();
   expect(screen.getByRole("textbox", { name: "Note" })).toBeTruthy();
   expect(screen.getByRole("textbox", { name: "Tag" })).toBeTruthy();
+});
+
+test("an alert that mounts shut commits once: it sets no state in a layout effect, which would start the page's other effects early", () => {
+  const commits = vi.fn();
+  render(
+    <Profiler id="alert" onRender={commits}>
+      <Alert title="Rename" fields={[{ placeholder: "Name", defaultValue: "Box" }]} actions={[{ label: "Cancel", role: "cancel" }]} />
+    </Profiler>,
+  );
+  expect(commits).toHaveBeenCalledTimes(1);
 });

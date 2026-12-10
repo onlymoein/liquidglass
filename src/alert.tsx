@@ -72,10 +72,12 @@ export function Alert({ open: openProp, defaultOpen = false, onOpenChange, title
   });
 
   // Fields start from their defaults each time the alert opens: those it has now, even if they changed
-  // while it was closed. In a layout effect, so what was typed last time is never painted.
+  // while it was closed. In a layout effect, so what was typed last time is never painted. Not while it
+  // is closed, and so not when it mounts shut: state set in a layout effect makes React run every other
+  // effect of that commit at once, which would start the page's glass before its marked backdrop is there.
   const closed = phase === "closed";
   useLayoutEffect(() => {
-    setValues(initial(fields));
+    if (!closed) setValues(initial(fields));
   }, [closed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
