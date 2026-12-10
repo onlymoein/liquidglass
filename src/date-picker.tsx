@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import {
   addMonths,
@@ -6,49 +6,58 @@ import {
   dayOf,
   firstDayOf,
   monthOf,
+  OVERLAP_TALL,
   outside,
   placeCalendar,
   sameDay,
   sameDayIn,
+  TIME_TAIL,
   weeksOf,
   type Month,
 } from "./internal/calendar";
+import { clockOf, hourOfDay, hourOnWheel } from "./internal/clock";
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
 import { reducedMotion, useModal } from "./internal/modal";
 import { fitLens, rimAt } from "./internal/refraction";
 import { afterGlassShows, createSpring } from "./internal/spring";
 import { useStyles } from "./internal/styles";
+import { TimeWheel, type WheelItem } from "./internal/time-wheel";
 import layerCss from "./styles/layer.css?inline";
 import datePickerCss from "./styles/date-picker.css?inline";
 
 export interface DatePickerProps {
-  /** The date picked. Its time of day is kept when another day is picked. */
+  /**
+   * What is picked: a day on a calendar, a time of day on wheels, or both, on two capsules side
+   * by side. The same as UIDatePicker's `datePickerMode`. Default `"date"`.
+   */
+  mode?: "date" | "time" | "dateAndTime";
+  /** The date picked. Its time of day is kept when another day is picked, and its day when a time is. */
   value?: Date;
   /** The date picked at first, when `value` isn't given. Today, if neither is. */
   defaultValue?: Date;
   onValueChange?: (date: Date) => void;
-  /** Whether the calendar is open. */
+  /** Whether the calendar or the wheels are open. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** The first day that can be picked. Days before it are greyed out. */
+  /** The first day that can be picked. Days before it are greyed out. It doesn't limit the time of day. */
   min?: Date;
-  /** The last day that can be picked. Days after it are greyed out. */
+  /** The last day that can be picked. Days after it are greyed out. It doesn't limit the time of day. */
   max?: Date;
-  /** The language and region for the month, the weekdays and the date on the button. The browser's, if not given. */
+  /** The language and region for the month, the weekdays, the date and the time. The browser's, if not given. A 12-hour clock or a 24-hour one comes with it. */
   locale?: string;
   /** The day weeks start on, from 0 for Sunday. The locale's, if not given. */
   firstDayOfWeek?: number;
   disabled?: boolean;
-  /** Sends the date in a form, as YYYY-MM-DD. */
+  /** Sends the date in a form, as YYYY-MM-DD, the time as HH:MM, or both as YYYY-MM-DDTHH:MM. */
   name?: string;
   className?: string;
   /** What the date is for, read out with it. */
   "aria-label"?: string;
 }
 
-// The calendar of iOS 27's compact date picker, measured on an iPhone 17 simulator running iOS 27.2.
+// The calendar and the time's wheels of iOS 27's compact date picker, measured on an iPhone 17 simulator running iOS 27.2.
 const RADIUS = 27;
 // Its shape grows out of the button with a small overshoot and runs back into it at once.
 const OPENING = [416, 31.3] as const;
@@ -60,6 +69,7 @@ const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const isoDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const isoTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 const chevron = (path: string, width: number, height: number, className: string) => (
   <svg className={className} viewBox={`0 0 ${width} ${height}`} width={width} height={height} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -68,10 +78,12 @@ const chevron = (path: string, width: number, height: number, className: string)
 );
 
 /**
- * A date on a button that opens a calendar on glass, as iOS 27's compact date picker does.
- * Picking a day keeps the calendar open; tapping anywhere else, or Escape, closes it.
+ * A date, a time or both on capsules that open a calendar or wheels on glass, as iOS 27's
+ * compact date picker does. Picking a day keeps the calendar open; tapping anywhere else, or
+ * Escape, closes it.
  */
 export function DatePicker({
+  mode = "date",
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -90,13 +102,18 @@ export function DatePicker({
   useStyles(["layer", layerCss], ["date-picker", datePickerCss]);
   const [value, setValue] = useControllable(valueProp, defaultValue ?? new Date(), onValueChange);
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dateRef = useRef<HTMLButtonElement>(null);
+  const timeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // With both on show, the capsule tapped says which opens; otherwise there's only the one.
+  const [tapped, setTapped] = useState<"date" | "time">("date");
+  const panel = mode === "time" ? "time" : mode === "date" ? "date" : tapped;
+  const tall = mode !== "date";
   const { phase, finished } = useModal(dialogRef, open, () => setOpen(false));
   const done = useRef(finished);
   useEffect(() => {
@@ -132,9 +149,30 @@ export function DatePicker({
 
   const format = (options: Intl.DateTimeFormatOptions, date: Date) => new Intl.DateTimeFormat(locale, options).format(date);
   const text = format({ dateStyle: "medium" }, value);
+  const timeText = format({ timeStyle: "short" }, value);
   const title = format({ month: "long", year: "numeric" }, new Date(shown.year, shown.month, 1));
   // 2023-01-01 was a Sunday.
   const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + ((firstDay + i) % 7)));
+
+  // The wheels: the hours and minutes loop, and the morning and afternoon don't.
+  const clock = useMemo(() => clockOf(locale), [locale]);
+  const wheels = useMemo(() => {
+    const numbers = (from: number, to: number, digits: number): WheelItem[] => {
+      const numeral = new Intl.NumberFormat(locale, { minimumIntegerDigits: digits, useGrouping: false });
+      return Array.from({ length: to - from + 1 }, (_, i) => ({ value: from + i, label: numeral.format(from + i) }));
+    };
+    return {
+      hours: clock.twelve ? numbers(1, 12, 1) : numbers(0, 23, 2),
+      minutes: numbers(0, 59, 2),
+      periods: [
+        { value: 0, label: clock.am },
+        { value: 1, label: clock.pm },
+      ],
+    };
+  }, [locale, clock]);
+  const afternoon = value.getHours() >= 12;
+  const setTime = (hours: number, minutes: number) =>
+    setValue(new Date(value.getFullYear(), value.getMonth(), value.getDate(), hours, minutes));
 
   const pick = (day: Date) => {
     setFocused(day);
@@ -155,6 +193,7 @@ export function DatePicker({
   // After the arrow keys move, the day they reach takes focus once it's drawn.
   const moved = useRef(false);
   const key = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (panel !== "date") return;
     const from = tabbable;
     const inGrid = event.target instanceof Node && !!gridRef.current?.contains(event.target);
     if (!from || (!inGrid && event.target !== event.currentTarget)) return;
@@ -198,7 +237,7 @@ export function DatePicker({
     const card = cardRef.current!;
     const surface = surfaceRef.current!;
     const content = contentRef.current!;
-    const trigger = triggerRef.current!;
+    const trigger = (panel === "time" ? timeRef : dateRef).current!;
     let from = trigger.getBoundingClientRect();
     let to = { left: 0, top: 0, width: 0, height: 0 };
     let stopRim = () => {};
@@ -249,7 +288,13 @@ export function DatePicker({
       from = trigger.getBoundingClientRect();
       const size = { width: card.offsetWidth, height: card.offsetHeight };
       const rtl = getComputedStyle(trigger).direction === "rtl";
-      const at = placeCalendar(from, size, { width: innerWidth, height: innerHeight }, rtl);
+      const at = placeCalendar(
+        from,
+        size,
+        { width: innerWidth, height: innerHeight },
+        rtl,
+        panel === "time" ? { overlap: OVERLAP_TALL, tail: TIME_TAIL } : tall ? { overlap: OVERLAP_TALL } : {},
+      );
       card.style.left = `${at.left}px`;
       card.style.top = `${at.top}px`;
       if (size.width !== to.width || size.height !== to.height) {
@@ -266,7 +311,7 @@ export function DatePicker({
     place();
     spring.paint();
     const stopWaiting = afterGlassShows(() => spring.set(1, reducedMotion()));
-    if (keyed.current) tabbableDay()?.focus({ preventScroll: true });
+    if (keyed.current) (panel === "time" ? cardRef.current!.querySelector<HTMLElement>(".lg-wheel") : tabbableDay())?.focus({ preventScroll: true });
     keyed.current = false;
     turnRef.current = (target) => {
       stopWaiting();
@@ -296,88 +341,138 @@ export function DatePicker({
     if (phase === "open" && before === "leaving") turnRef.current?.(1);
   }, [phase]);
 
-  return (
-    <>
+  // A tap on the capsule that's open closes it; on the other, with the calendar open, it's the scrim that's tapped.
+  const toggle = (which: "date" | "time") => () => {
+    if (open) return setOpen(false);
+    setTapped(which);
+    setOpen(true);
+  };
+  const trigger = (which: "date" | "time") => {
+    const shown = open && panel === which;
+    const content = which === "date" ? text : timeText;
+    return (
       <button
-        ref={triggerRef}
+        ref={which === "date" ? dateRef : timeRef}
         type="button"
-        className={cx("lg-date-trigger", className)}
-        aria-label={label ? `${label}, ${text}` : undefined}
+        className={cx("lg-date-trigger", mode !== "dateAndTime" && className)}
+        aria-label={label ? `${label}, ${content}` : undefined}
         aria-haspopup="dialog"
-        aria-expanded={open}
-        data-open={open ? "" : undefined}
+        aria-expanded={shown}
+        data-open={shown ? "" : undefined}
+        data-tall={tall ? "" : undefined}
         disabled={disabled}
         onPointerDown={() => (keyed.current = false)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") keyed.current = true;
         }}
-        onClick={() => setOpen(!open)}
+        onClick={toggle(which)}
       >
-        {text}
+        {content}
       </button>
-      {name ? <input type="hidden" name={name} value={isoDay(value)} disabled={disabled} /> : null}
+    );
+  };
+  const form = mode === "date" ? isoDay(value) : mode === "time" ? isoTime(value) : `${isoDay(value)}T${isoTime(value)}`;
+
+  return (
+    <>
+      {mode === "dateAndTime" ? (
+        <span className={cx("lg-date-group", className)}>
+          {trigger("date")}
+          {trigger("time")}
+        </span>
+      ) : (
+        trigger(panel)
+      )}
+      {name ? <input type="hidden" name={name} value={form} disabled={disabled} /> : null}
       <dialog
         ref={dialogRef}
         className="lg-modal lg-date"
         data-phase={phase}
-        aria-label={label}
-        aria-labelledby={label ? undefined : titleId}
+        aria-label={label ?? (panel === "time" ? "Time" : undefined)}
+        aria-labelledby={label || panel === "time" ? undefined : titleId}
         onKeyDown={key}
       >
         {phase === "closed" ? null : (
           <>
             <span className="lg-modal-scrim" aria-hidden onClick={() => setOpen(false)} />
-            <div ref={cardRef} className="lg-date-card" data-morphing="">
+            <div ref={cardRef} className="lg-date-card" data-panel={panel} data-morphing="">
               <div ref={surfaceRef} className="lg-glass lg-date-surface" />
               <div ref={contentRef} className="lg-date-content">
-                <div className="lg-date-header">
-                  <span id={titleId} className="lg-date-title" aria-live="polite">
-                    {title}
-                    {chevron("M1.25 1.25 6 6l-4.75 4.75", 7, 12, "lg-date-more")}
-                  </span>
-                  <button type="button" className="lg-date-turn" aria-label="Previous Month" disabled={noEarlier} onClick={() => turn(-1)}>
-                    {chevron("M9 1.5 1.5 9 9 16.5", 11, 18, "lg-date-arrow")}
-                  </button>
-                  <button type="button" className="lg-date-turn" aria-label="Next Month" disabled={noLater} onClick={() => turn(1)}>
-                    {chevron("M2 1.5 9.5 9 2 16.5", 11, 18, "lg-date-arrow")}
-                  </button>
-                </div>
-                <div ref={gridRef} role="grid" className="lg-date-grid" aria-labelledby={titleId}>
-                  <div role="row" className="lg-date-weekdays">
-                    {weekdays.map((day) => (
-                      <span key={day.getDay()} role="columnheader" aria-label={format({ weekday: "long" }, day)}>
-                        {format({ weekday: "short" }, day)}
+                {panel === "time" ? (
+                  <>
+                    <span className="lg-time-pill" aria-hidden />
+                    <div role="group" className="lg-time-wheels" aria-label={label ?? "Time"}>
+                      <TimeWheel
+                        label="Hour"
+                        loop
+                        end
+                        items={wheels.hours}
+                        value={hourOnWheel(value.getHours(), clock.twelve)}
+                        onChange={(hour) => setTime(hourOfDay(hour, afternoon, clock.twelve), value.getMinutes())}
+                      />
+                      <TimeWheel label="Minute" loop items={wheels.minutes} value={value.getMinutes()} onChange={(minutes) => setTime(value.getHours(), minutes)} />
+                      {clock.twelve ? (
+                        <TimeWheel
+                          label="AM/PM"
+                          items={wheels.periods}
+                          value={afternoon ? 1 : 0}
+                          onChange={(period) => setTime(hourOfDay(hourOnWheel(value.getHours(), true), period === 1, true), value.getMinutes())}
+                        />
+                      ) : null}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="lg-date-header">
+                      <span id={titleId} className="lg-date-title" aria-live="polite">
+                        {title}
+                        {chevron("M1.25 1.25 6 6l-4.75 4.75", 7, 12, "lg-date-more")}
                       </span>
-                    ))}
-                  </div>
-                  <div className="lg-date-weeks" style={{ gridTemplateRows: `repeat(${weeks.length}, 1fr)` }}>
-                    {weeks.map((week, row) => (
-                      <div key={row} role="row" className="lg-date-week">
-                        {week.map((day, column) =>
-                          day ? (
-                            <span key={column} role="gridcell" aria-selected={sameDay(day, value)}>
-                              <button
-                                type="button"
-                                className="lg-date-day"
-                                tabIndex={sameDay(day, tabbable) ? 0 : -1}
-                                disabled={outside(day, min, max)}
-                                aria-label={format({ dateStyle: "full" }, day)}
-                                aria-current={sameDay(day, today) ? "date" : undefined}
-                                data-today={sameDay(day, today) ? "" : undefined}
-                                data-selected={sameDay(day, value) ? "" : undefined}
-                                onClick={() => pick(day)}
-                              >
-                                {day.getDate()}
-                              </button>
-                            </span>
-                          ) : (
-                            <span key={column} role="gridcell" />
-                          ),
-                        )}
+                      <button type="button" className="lg-date-turn" aria-label="Previous Month" disabled={noEarlier} onClick={() => turn(-1)}>
+                        {chevron("M9 1.5 1.5 9 9 16.5", 11, 18, "lg-date-arrow")}
+                      </button>
+                      <button type="button" className="lg-date-turn" aria-label="Next Month" disabled={noLater} onClick={() => turn(1)}>
+                        {chevron("M2 1.5 9.5 9 2 16.5", 11, 18, "lg-date-arrow")}
+                      </button>
+                    </div>
+                    <div ref={gridRef} role="grid" className="lg-date-grid" aria-labelledby={titleId}>
+                      <div role="row" className="lg-date-weekdays">
+                        {weekdays.map((day) => (
+                          <span key={day.getDay()} role="columnheader" aria-label={format({ weekday: "long" }, day)}>
+                            {format({ weekday: "short" }, day)}
+                          </span>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <div className="lg-date-weeks" style={{ gridTemplateRows: `repeat(${weeks.length}, 1fr)` }}>
+                        {weeks.map((week, row) => (
+                          <div key={row} role="row" className="lg-date-week">
+                            {week.map((day, column) =>
+                              day ? (
+                                <span key={column} role="gridcell" aria-selected={sameDay(day, value)}>
+                                  <button
+                                    type="button"
+                                    className="lg-date-day"
+                                    tabIndex={sameDay(day, tabbable) ? 0 : -1}
+                                    disabled={outside(day, min, max)}
+                                    aria-label={format({ dateStyle: "full" }, day)}
+                                    aria-current={sameDay(day, today) ? "date" : undefined}
+                                    data-today={sameDay(day, today) ? "" : undefined}
+                                    data-selected={sameDay(day, value) ? "" : undefined}
+                                    onClick={() => pick(day)}
+                                  >
+                                    {day.getDate()}
+                                  </button>
+                                </span>
+                              ) : (
+                                <span key={column} role="gridcell" />
+                              ),
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </>

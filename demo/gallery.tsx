@@ -56,6 +56,8 @@ function Dates() {
   return (
     <div className="rows">
       <div className="row">Delivery <DatePicker aria-label="Delivery" value={date} onValueChange={setDate} /></div>
+      <div className="row">Pickup <DatePicker mode="dateAndTime" aria-label="Pickup" value={date} onValueChange={setDate} /></div>
+      <div className="row">Alarm <DatePicker mode="time" aria-label="Alarm" value={date} onValueChange={setDate} /></div>
     </div>
   );
 }
@@ -300,9 +302,11 @@ const TILES: Tile[] = [
   },
   {
     title: "DatePicker",
-    how: "Tap the date: the calendar grows out of it. Pick a day, or tap outside to close.",
+    how: "Tap the date: the calendar grows out of it. Pick a day, or tap outside to close. Tap the time: three wheels do.",
     demo: <Dates />,
-    code: `<DatePicker aria-label="Delivery" value={date} onValueChange={setDate} />`,
+    code: `<DatePicker aria-label="Delivery" value={date} onValueChange={setDate} />
+<DatePicker mode="dateAndTime" aria-label="Pickup" value={date} onValueChange={setDate} />
+<DatePicker mode="time" aria-label="Alarm" value={date} onValueChange={setDate} />`,
   },
   {
     title: "PageControl",
