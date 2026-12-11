@@ -231,7 +231,8 @@ export function DatePicker({
   const phaseRef = useRef(phase);
   const turnRef = useRef<((target: 0 | 1) => void) | null>(null);
 
-  // Laid out before the first frame, so the calendar never shows where it isn't yet placed.
+  // Laid out before the first frame, so the calendar never shows where it isn't yet placed. A change of
+  // `mode` with it open puts it again, by the other capsule, at the other size.
   useLayoutEffect(() => {
     if (phase === "closed") return;
     const card = cardRef.current!;
@@ -331,7 +332,7 @@ export function DatePicker({
       stopRim();
       stopLens?.();
     };
-  }, [phase === "closed"]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase === "closed", panel, tall]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Closing runs the shape back into the button, and opening again part-way turns it round.
   useEffect(() => {

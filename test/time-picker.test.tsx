@@ -212,3 +212,27 @@ test("the wheels sit 13 points into their capsule, and follow its trailing edge 
   expect(placeCalendar(capsule(20, 432), card, phone, true, options).left).toBeCloseTo(20 + TIME_TAIL);
   expect(placeCalendar(capsule(380, 432), card, phone, false, options).left).toBe(402 - 16 - 232);
 });
+
+test("changing mode while open places the card again, by the capsule of the new mode", () => {
+  const rects = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const time = this.classList.contains("lg-date-trigger") && /AM|PM/.test(this.textContent ?? "");
+    return { left: time ? 300 : 40, top: 100, width: 87, height: 38, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect;
+  });
+  const size = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(232);
+  const high = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(204);
+  try {
+    const { rerender } = render(<DatePicker mode="date" locale="en-US" defaultValue={picked} open onOpenChange={() => {}} />);
+    const card = document.querySelector<HTMLElement>(".lg-date-card")!;
+    const before = card.style.left;
+    rerender(<DatePicker mode="time" locale="en-US" defaultValue={picked} open onOpenChange={() => {}} />);
+    const phone = { width: innerWidth, height: innerHeight };
+    const at = placeCalendar({ left: 300, top: 100, width: 87, height: 38 }, { width: 232, height: 204 }, phone, false, { overlap: OVERLAP_TALL, tail: TIME_TAIL });
+    expect(card.style.left).toBe(`${at.left}px`);
+    expect(card.style.top).toBe(`${at.top}px`);
+    expect(card.style.left).not.toBe(before);
+  } finally {
+    rects.mockRestore();
+    size.mockRestore();
+    high.mockRestore();
+  }
+});
