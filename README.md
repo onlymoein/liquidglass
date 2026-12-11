@@ -315,6 +315,7 @@ Add the class `lg-grow` to a popup from Radix, Base UI or similar. It then grows
 | --- | --- |
 | `--lg-fill` | The accent colour of filled buttons and sliders |
 | `--lg-on` | A switch that's on |
+| `--lg-fill-preferred` | An alert's preferred action in dark mode (iOS draws it cyan); not set in light, where it takes `--lg-fill` |
 | `--lg-segmented-lens-color` | The labels a held segmented control's lens carries; each keeps its own colour otherwise |
 | `--lg-glass-tinted` | The tint when `--lg-transparency` is below `0.5` |
 | `--lg-shine` | How strong the rim's lines are; `1` matches iOS 27 |
