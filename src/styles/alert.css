@@ -138,19 +138,19 @@
   color: var(--lg-track);
 }
 
-/* The preferred action is the filled button's colour, semibold, with white text. */
+/* The preferred action is the filled button's colour, semibold, with white text. In dark mode
+   iOS 27 draws it a brighter cyan, so --lg-fill-preferred is set there and only there. */
 .lg-alert-action[data-preferred] {
   color: #fff;
-  background-color: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--lg-fill) calc(100% - var(--lg-fill-shade)), #000) var(--lg-fill-alpha),
-    transparent
+  background-color: var(
+    --lg-fill-preferred,
+    color-mix(in srgb, color-mix(in srgb, var(--lg-fill) calc(100% - var(--lg-fill-shade)), #000) var(--lg-fill-alpha), transparent)
   );
   font-weight: 600;
 }
 
 .lg-alert-action[data-preferred]:active {
-  background-color: color-mix(in srgb, var(--lg-fill) 88%, #fff);
+  background-color: color-mix(in srgb, var(--lg-fill-preferred, var(--lg-fill)) 88%, #fff);
   filter: none;
 }
 

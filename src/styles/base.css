@@ -19,6 +19,7 @@
   --lg-dark: initial;
   --lg-drop-strength: 1;
   --lg-tab-accent: #005fc9;
+  --lg-fill-preferred: initial;
   --lg-fill-subtle: rgb(118 118 128 / 0.12);
   --lg-stepper: rgb(0 0 0 / 0.05);
   --lg-thumb: #fff;
@@ -72,6 +73,8 @@
   --lg-dark: opacity(1);
   --lg-drop-strength: 1.6;
   --lg-tab-accent: #62dcff;
+  /* An alert's preferred action in dark mode: iOS 27 draws it a brighter cyan than a filled button. */
+  --lg-fill-preferred: rgb(46 192 255);
   --lg-fill-subtle: rgb(118 118 128 / 0.24);
   --lg-stepper: rgb(255 255 255 / 0.1);
   --lg-thumb: rgb(255 255 255 / 0.25);
@@ -120,6 +123,7 @@
     --lg-dark: opacity(1);
     --lg-drop-strength: 1.6;
     --lg-tab-accent: #62dcff;
+    --lg-fill-preferred: rgb(46 192 255);
     --lg-fill-subtle: rgb(118 118 128 / 0.24);
     --lg-stepper: rgb(255 255 255 / 0.1);
     --lg-thumb: rgb(255 255 255 / 0.25);
