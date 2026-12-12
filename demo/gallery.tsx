@@ -334,7 +334,7 @@ const TILES: Tile[] = [
   },
   {
     title: "ActionSheet",
-    how: "Choices rise from the bottom as glass, with Cancel apart. Tap outside to cancel.",
+    how: "Choices as pills in the alert's glass card, with Cancel last. Tap outside to cancel.",
     demo: <ActionSheetDemo />,
     code: `<ActionSheet
   open={open}
