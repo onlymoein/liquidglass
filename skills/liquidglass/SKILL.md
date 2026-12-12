@@ -64,7 +64,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
 | `Sheet` | Bottom sheet with detents | `open`, `onOpenChange`, `detents: ("medium" \| "large")[]`, `aria-label` |
 | `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` |
-| `ActionSheet` | A list of choices rising from the bottom as floating glass, Cancel in a card of its own | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
+| `ActionSheet` | A list of choices in the alert's glass card, one pill each, Cancel last | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
 | `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | |
 | `GlassGroup` | Glass that flows together when pieces come close | `spacing` (points) |
