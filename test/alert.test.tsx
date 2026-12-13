@@ -55,3 +55,20 @@ test("marks a destructive action and stacks more than two", () => {
   expect(screen.getByText("B").hasAttribute("data-destructive")).toBe(true);
   expect(document.querySelector(".lg-alert-actions")?.hasAttribute("data-stacked")).toBe(true);
 });
+
+test("spaces wrapped lines as iOS 27 does without changing a one-line card", () => {
+  render(<Alert open title="Delete?" message="It can't be undone." actions={[{ label: "Cancel", role: "cancel" }]} />);
+  const css = document.querySelector('style[data-liquidglass="alert"]')!.textContent!;
+  const rule = (selector: string) => css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([^}]*)\\}`))![1]!;
+  const lengths = (selector: string, property: string) =>
+    rule(selector).match(new RegExp(`${property}:\\s*([^;]+);`))![1]!.split(" ").map((value) => parseFloat(value));
+  const [top = 0, , bottom = 0] = lengths(".lg-alert-text", "padding");
+  const [titleLine = 0] = lengths(".lg-alert-title", "line-height");
+  const [gap = 0] = lengths(".lg-alert-message", "margin");
+  const [messageLine = 0] = lengths(".lg-alert-message", "line-height");
+  // Wrapped title lines are 24 points apart and message lines 22, measured on an iOS 27.2 alert.
+  expect(titleLine).toBe(24);
+  expect(messageLine).toBe(22);
+  // One line of each still makes the card 92 points tall above the buttons.
+  expect(top + titleLine + gap + messageLine + bottom).toBe(92);
+});

@@ -40,22 +40,24 @@
   }
 }
 
+/* Lines are 24 points apart in the title and 22 in the message, as on iOS 27.
+   One line of each still makes the card 92 points tall before the buttons. */
 .lg-alert-text {
-  padding: 23px 30px 20px;
+  padding: 22.5px 30px 19px;
 }
 
 .lg-alert-title {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 24px;
 }
 
 .lg-alert-message {
-  margin: 7px 0 0;
+  margin: 4.5px 0 0;
   color: var(--lg-secondary);
   font-size: 15px;
-  line-height: 20px;
+  line-height: 22px;
 }
 
 .lg-alert-actions {
