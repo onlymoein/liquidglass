@@ -24,6 +24,11 @@
   --lg-thumb: #fff;
   --lg-scrim: rgb(0 0 0 / 0.2);
   --lg-action: rgb(0 0 0 / 0.15);
+  /* What the alert card does to its backdrop. iOS draws it a little lighter than regular
+     glass, and in dark mode not along regular glass's curve (see parity/). */
+  --lg-card-contrast: 0.315;
+  --lg-card-brightness: 1.59;
+  --lg-card-saturate: 2;
   --lg-sheet-opaque: #fff;
   --lg-fill-shade: 11%;
   --lg-fill-alpha: 100%;
@@ -77,6 +82,9 @@
   --lg-thumb: rgb(255 255 255 / 0.25);
   --lg-scrim: rgb(0 0 0 / 0.48);
   --lg-action: rgb(255 255 255 / 0.1);
+  --lg-card-contrast: 0.7;
+  --lg-card-brightness: 0.94;
+  --lg-card-saturate: 1.6;
   --lg-sheet-opaque: #1c1c1e;
   --lg-fill-shade: 0%;
   --lg-fill-alpha: 95%;
@@ -125,6 +133,9 @@
     --lg-thumb: rgb(255 255 255 / 0.25);
     --lg-scrim: rgb(0 0 0 / 0.48);
     --lg-action: rgb(255 255 255 / 0.1);
+    --lg-card-contrast: 0.7;
+    --lg-card-brightness: 0.94;
+    --lg-card-saturate: 1.6;
     --lg-sheet-opaque: #1c1c1e;
     --lg-fill-shade: 0%;
     --lg-fill-alpha: 95%;
