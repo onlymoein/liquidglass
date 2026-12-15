@@ -42,7 +42,11 @@
   --lg-separator: rgb(0 0 0 / 0.1);
   --lg-fill-edge: 62%, #000;
   --lg-destructive: #ff383c;
-  --lg-destructive-ink: #dc1e30;
+  /* iOS draws red text on glass a little lighter or darker with the page behind it (a button's reads
+     205,20,24 over black to 254,55,59 over white, an alert's 193,12,15 to 235,42,45), which a fixed colour
+     can't follow: these sit where pages usually are, near white. See parity/. */
+  --lg-destructive-ink: #f73236;
+  --lg-alert-destructive: #e8282b;
   --lg-menu-destructive: #dc1e30;
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
@@ -89,7 +93,8 @@
   --lg-highlight: rgb(235 235 245 / 0.13);
   --lg-separator: rgb(235 235 245 / 0.16);
   --lg-destructive: #ff4245;
-  --lg-destructive-ink: #ff8498;
+  --lg-destructive-ink: #ff696c;
+  --lg-alert-destructive: #ff6e71;
   --lg-menu-destructive: #ff5254;
   --lg-fill-edge: 70%, #fff;
   --lg-track: rgb(235 235 245 / 0.3);
@@ -137,7 +142,8 @@
     --lg-highlight: rgb(235 235 245 / 0.13);
     --lg-separator: rgb(235 235 245 / 0.16);
     --lg-destructive: #ff4245;
-    --lg-destructive-ink: #ff8498;
+    --lg-destructive-ink: #ff696c;
+    --lg-alert-destructive: #ff6e71;
     --lg-menu-destructive: #ff5254;
     --lg-fill-edge: 70%, #fff;
     --lg-track: rgb(235 235 245 / 0.3);

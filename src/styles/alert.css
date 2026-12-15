@@ -91,5 +91,5 @@
 }
 
 .lg-alert-action[data-destructive] {
-  color: var(--lg-destructive-ink);
+  color: var(--lg-alert-destructive);
 }
