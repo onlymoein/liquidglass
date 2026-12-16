@@ -1,14 +1,72 @@
 /* Reduce Transparency and Increase Contrast win over any transparency the app
-   sets, as they do on iOS. */
-@media (prefers-reduced-transparency: reduce) {
+   sets, as they do on iOS. The numbers are measured on the iOS 27.2 simulator
+   (parity/), on glass buttons over white, three greys and black, in both modes.
+
+   Increase Contrast comes first so that, with both on, the opaque glass wins. */
+
+@media (prefers-contrast: more) {
+  /* Glass keeps some of what's behind it: regular glass with about 47% white (or,
+     in dark mode, 88% near-black) laid over it. The filled button's colours are
+     the middle of the run iOS draws over white to black. */
+  :where(:root, [data-theme]) {
+    --lg-more-transparency: 0.265;
+    --lg-more-fill: rgb(25 102 233);
+    --lg-more-destructive: rgb(220 18 41);
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-more-transparency: 0.037;
+    --lg-more-fill: rgb(92 184 255);
+    --lg-more-destructive: rgb(255 97 101);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-more-transparency: 0.037;
+      --lg-more-fill: rgb(92 184 255);
+      --lg-more-destructive: rgb(255 97 101);
+    }
+  }
+
+  :where(:root, [data-theme]) {
+    --lg-fill-shade: 0%;
+    --lg-fill-alpha: 100%;
+  }
+
   .lg-glass {
-    --lg-transparency: 0;
+    --lg-transparency: var(--lg-more-transparency);
+  }
+
+  /* A tint of your own is left as it is. */
+  .lg-button[data-variant="filled"]:not([data-tint]) {
+    --lg-button-fill: var(--lg-more-fill);
+  }
+
+  .lg-button[data-variant="filled"][data-destructive]:not([data-tint]) {
+    --lg-button-fill: var(--lg-more-destructive);
   }
 }
 
-@media (prefers-contrast: more) {
+@media (prefers-reduced-transparency: reduce) {
+  /* Opaque: white, or in dark mode rgb(20 20 20), and the filled button in the
+     plain system colour whatever is behind it. */
+  :where(:root, [data-theme]) {
+    --lg-glass-tinted: rgb(255 255 255 / 0.96);
+    --lg-fill-shade: 0%;
+    --lg-fill-alpha: 100%;
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-glass-tinted: rgb(20 20 20);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-glass-tinted: rgb(20 20 20);
+    }
+  }
+
   .lg-glass {
     --lg-transparency: 0;
-    --lg-edge: color-mix(in srgb, var(--lg-foreground) 45%, transparent);
   }
 }
