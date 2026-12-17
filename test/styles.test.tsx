@@ -3,7 +3,9 @@ import { expect, test } from "vitest";
 
 import { Button, Slider } from "../src";
 import access from "../src/styles/access.css?inline";
+import base from "../src/styles/base.css?inline";
 import { ORDER } from "../src/styles/order";
+import progress from "../src/styles/progress.css?inline";
 
 const parts = () => [...document.querySelectorAll("style[data-liquidglass]")].map((style) => style.getAttribute("data-liquidglass")!);
 
@@ -31,16 +33,22 @@ test("adds each part once, first in the head, in the stylesheet's order whicheve
 
 // jsdom doesn't run media queries, so the accessibility rules are read from the sheet itself:
 // the numbers are the ones measured on the iOS 27.2 simulator, on glass buttons.
-const block = (css: string, query: string) => {
-  const start = css.indexOf(`@media (${query}) {`);
-  expect(start, `${query} block`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = css.indexOf("{", start); i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    if (css[i] === "}" && --depth === 0) return css.slice(start, i + 1);
+const blocks = (css: string, query: string) => {
+  const found: string[] = [];
+  for (let start = css.indexOf(`@media (${query}) {`); start >= 0; start = css.indexOf(`@media (${query}) {`, start + 1)) {
+    let depth = 0;
+    for (let i = css.indexOf("{", start); i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      if (css[i] === "}" && --depth === 0) {
+        found.push(css.slice(start, i + 1));
+        break;
+      }
+    }
   }
-  throw new Error(`${query} block never closes`);
+  expect(found.length, `${query} block`).toBeGreaterThan(0);
+  return found;
 };
+const block = (css: string, query: string) => blocks(css, query).join("\n");
 
 test("Reduce Transparency makes glass opaque and the filled button the plain system colour, as on iOS", () => {
   const css = block(access, "prefers-reduced-transparency: reduce");
@@ -67,6 +75,38 @@ test("Increase Contrast keeps glass part see-through and draws no outline iOS do
   expect(css).toContain('.lg-button[data-variant="filled"][data-destructive]:not([data-tint])');
 });
 
-test("with both settings on, the opaque glass of Reduce Transparency wins", () => {
-  expect(access.indexOf("prefers-contrast: more")).toBeLessThan(access.indexOf("prefers-reduced-transparency: reduce"));
+test("Increase Contrast darkens the switch, slider, progress bar and tab bar accent in light mode and lightens them in dark mode, as on iOS", () => {
+  const css = block(access, "prefers-contrast: more");
+  // The switch's green, the blue of the slider, progress bar and tab bar, and the progress bar's stronger rail.
+  expect(css).toMatch(/:where\(:root, \[data-theme\]\) \{[^}]*--lg-on: rgb\(0 137 50\);[^}]*--lg-fill: rgb\(30 110 244\);[^}]*--lg-tab-accent: rgb\(30 110 244\);[^}]*--lg-progress-rail: rgb\(118 118 128 \/ 0\.28\)/);
+  expect(css).toMatch(/:where\(\[data-theme="dark"\]\) \{[^}]*--lg-on: rgb\(74 217 104\);[^}]*--lg-fill: rgb\(92 184 255\);[^}]*--lg-tab-accent: rgb\(92 184 255\);[^}]*--lg-progress-rail: rgb\(118 118 128 \/ 0\.44\);[^}]*--lg-selection-filter: brightness\(0\.4\)/);
+  expect(css).toMatch(/prefers-color-scheme: dark\) \{\s*:where\(:root:not\(\[data-theme="light"\]\)\) \{[^}]*--lg-on: rgb\(74 217 104\);[^}]*--lg-tab-accent: rgb\(92 184 255\);[^}]*brightness\(0\.4\)/);
+});
+
+test("Reduce Transparency gives the tab bar one plain blue and a dimmer pill, and leaves the switch, slider and progress bar their colours", () => {
+  const [first] = blocks(access, "prefers-reduced-transparency: reduce");
+  expect(first).toMatch(/:where\(:root, \[data-theme\]\) \{[^}]*--lg-tab-accent: rgb\(0 131 248\);[^}]*--lg-selection-filter: brightness\(0\.93\)/);
+  expect(first).toMatch(/:where\(\[data-theme="dark"\]\) \{[^}]*--lg-tab-accent: rgb\(0 145 255\);[^}]*--lg-selection-filter: brightness\(0\)/);
+  expect(first).toMatch(/prefers-color-scheme: dark\) \{\s*:where\(:root:not\(\[data-theme="light"\]\)\) \{[^}]*--lg-tab-accent: rgb\(0 145 255\);[^}]*brightness\(0\)/);
+  const css = block(access, "prefers-reduced-transparency: reduce");
+  expect(css).not.toMatch(/--lg-(on|fill|progress-rail):/);
+});
+
+test("with both settings on, the accents of Increase Contrast win and the opaque glass of Reduce Transparency wins", () => {
+  const first = access.indexOf("prefers-reduced-transparency: reduce");
+  const more = access.indexOf("prefers-contrast: more");
+  const last = access.lastIndexOf("prefers-reduced-transparency: reduce");
+  // Tab bar accents: Reduce Transparency's come first, Increase Contrast's after them.
+  expect(first).toBeLessThan(more);
+  expect(access.slice(first, more)).toContain("--lg-tab-accent");
+  // Glass: Increase Contrast's translucent glass comes before Reduce Transparency's opaque glass.
+  expect(more).toBeLessThan(last);
+  expect(access.slice(last)).toContain("--lg-transparency: 0;");
+  expect(access.slice(last)).not.toContain("--lg-tab-accent");
+});
+
+test("the progress bar's rail is the system fill iOS draws, 20% in light mode and 36% in dark, stronger than the segmented track's", () => {
+  expect(base).toMatch(/--lg-progress-rail: rgb\(118 118 128 \/ 0\.2\)/);
+  expect(base.match(/--lg-progress-rail: rgb\(118 118 128 \/ 0\.36\)/g)).toHaveLength(2);
+  expect(progress).toMatch(/\.lg-progress \{[^}]*background: var\(--lg-progress-rail\)/);
 });

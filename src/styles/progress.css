@@ -4,7 +4,7 @@
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--lg-fill-subtle);
+  background: var(--lg-progress-rail);
 }
 
 .lg-progress-fill {

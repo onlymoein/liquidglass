@@ -20,6 +20,7 @@
   --lg-drop-strength: 1;
   --lg-tab-accent: #005fc9;
   --lg-fill-subtle: rgb(118 118 128 / 0.12);
+  --lg-progress-rail: rgb(118 118 128 / 0.2);
   --lg-stepper: rgb(0 0 0 / 0.05);
   --lg-thumb: #fff;
   --lg-scrim: rgb(0 0 0 / 0.2);
@@ -73,6 +74,7 @@
   --lg-drop-strength: 1.6;
   --lg-tab-accent: #62dcff;
   --lg-fill-subtle: rgb(118 118 128 / 0.24);
+  --lg-progress-rail: rgb(118 118 128 / 0.36);
   --lg-stepper: rgb(255 255 255 / 0.1);
   --lg-thumb: rgb(255 255 255 / 0.25);
   --lg-scrim: rgb(0 0 0 / 0.48);
@@ -121,6 +123,7 @@
     --lg-drop-strength: 1.6;
     --lg-tab-accent: #62dcff;
     --lg-fill-subtle: rgb(118 118 128 / 0.24);
+    --lg-progress-rail: rgb(118 118 128 / 0.36);
     --lg-stepper: rgb(255 255 255 / 0.1);
     --lg-thumb: rgb(255 255 255 / 0.25);
     --lg-scrim: rgb(0 0 0 / 0.48);
