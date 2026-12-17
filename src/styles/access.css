@@ -28,18 +28,15 @@
     }
   }
 
-  :where(:root, [data-theme]) {
-    --lg-fill-shade: 0%;
-    --lg-fill-alpha: 100%;
-  }
-
   .lg-glass {
     --lg-transparency: var(--lg-more-transparency);
   }
 
-  /* A tint of your own is left as it is. */
+  /* A tint of your own is left as it is, shade and see-through included. */
   .lg-button[data-variant="filled"]:not([data-tint]) {
     --lg-button-fill: var(--lg-more-fill);
+    --lg-fill-shade: 0%;
+    --lg-fill-alpha: 100%;
   }
 
   .lg-button[data-variant="filled"][data-destructive]:not([data-tint]) {

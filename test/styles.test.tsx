@@ -60,8 +60,10 @@ test("Increase Contrast keeps glass part see-through and draws no outline iOS do
   expect(css).toMatch(/\.lg-glass \{\s*--lg-transparency: var\(--lg-more-transparency\)/);
   // iOS 27.2 draws the same rim on a glass button with the setting on as with it off.
   expect(css).not.toContain("--lg-edge");
-  // A tint of the app's own is left alone.
-  expect(css).toContain('.lg-button[data-variant="filled"]:not([data-tint])');
+  // A tint of the app's own is left alone: the shade and see-through of normal mode stay for it,
+  // so they are reset on the untinted button and nowhere above it.
+  expect(css).toMatch(/\.lg-button\[data-variant="filled"\]:not\(\[data-tint\]\) \{[^}]*--lg-fill-shade: 0%;[^}]*--lg-fill-alpha: 100%/);
+  expect(css).not.toMatch(/:where\([^)]*\) \{[^}]*--lg-fill-(shade|alpha)/);
   expect(css).toContain('.lg-button[data-variant="filled"][data-destructive]:not([data-tint])');
 });
 
