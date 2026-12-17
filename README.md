@@ -101,7 +101,7 @@ The checks are `npm run size`, `npm run perf:lighthouse` and `npm run perf:frame
 - **The real thing on iPhone.** In React Native on iOS, the components are Apple's own UIKit glass and controls. On Android, the package draws the glass itself, to the same measurements.
 - **Moves like iOS.** Presses, menus, sheets and the tab bar's lens are on springs fitted to recordings of iOS 27.
 - **Fast.** 99 on Lighthouse mobile, nothing holding up the page, about 12 kB per `Button`. See [Performance](#performance).
-- **Accessible.** Keyboard and screen-reader support throughout. Reduce Transparency and Increase Contrast change glass and filled buttons the way they do on iOS 27.
+- **Accessible.** Keyboard and screen-reader support throughout. Reduce Transparency and Increase Contrast change glass, filled buttons, switches, sliders, progress bars and the tab bar the way they do on iOS 27.
 - **Ready for AI coding agents.** A [ready-made prompt](#use-it-with-an-ai-agent) and an agent skill teach Claude Code, Cursor or Codex the whole library.
 
 ## Quick start
@@ -291,7 +291,7 @@ Add the class `lg-grow` to a popup from Radix, Base UI or similar. It then grows
 
 **Light and dark** follow the system. To pin one, set `data-theme="light"` or `data-theme="dark"` on any element.
 
-**Transparency** works like the iOS 27 setting. `--lg-transparency` runs from `0` (fully tinted) through `0.5` (regular, the default) to `1` (clear). Set it anywhere and the glass inside follows. If someone's system is set to reduce transparency, glass is opaque (white, or `rgb(20 20 20)` in dark mode) and filled buttons are the plain system colour, as on iOS. Increase contrast keeps glass part see-through but heavier, and gives filled buttons iOS's higher-contrast colours. A `tint` of your own is left as you set it.
+**Transparency** works like the iOS 27 setting. `--lg-transparency` runs from `0` (fully tinted) through `0.5` (regular, the default) to `1` (clear). Set it anywhere and the glass inside follows. If someone's system is set to reduce transparency, glass is opaque (white, or `rgb(20 20 20)` in dark mode) and filled buttons are the plain system colour, as on iOS. Increase contrast keeps glass part see-through but heavier, and gives filled buttons, switches, sliders, progress bars and the tab bar's accent iOS's higher-contrast colours (darker in light mode, lighter in dark mode). Reduce transparency gives the tab bar one plain blue and a dimmer selected pill. A `tint` of your own, and any `--lg-fill`, `--lg-on` or `--lg-tab-accent` you set, are left as you set them.
 
 ```css
 :root {
