@@ -101,7 +101,7 @@ The checks are `npm run size`, `npm run perf:lighthouse` and `npm run perf:frame
 - **The real thing on iPhone.** In React Native on iOS, the components are Apple's own UIKit glass and controls. On Android, the package draws the glass itself, to the same measurements.
 - **Moves like iOS.** Presses, menus, sheets and the tab bar's lens are on springs fitted to recordings of iOS 27.
 - **Fast.** 99 on Lighthouse mobile, nothing holding up the page, about 12 kB per `Button`. See [Performance](#performance).
-- **Accessible.** Keyboard and screen-reader support throughout. Reduce Transparency and Increase Contrast change glass, filled buttons, switches, sliders, progress bars and the tab bar the way they do on iOS 27.
+- **Accessible.** Keyboard and screen-reader support throughout. Reduce Transparency and Increase Contrast change glass, filled buttons, switches, sliders, progress bars and the tab bar the way they do on iOS 27, and with both on, glass stays a little see-through, as there.
 - **Ready for AI coding agents.** A [ready-made prompt](#use-it-with-an-ai-agent) and an agent skill teach Claude Code, Cursor or Codex the whole library.
 
 ## Quick start
