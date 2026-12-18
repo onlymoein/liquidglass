@@ -95,14 +95,31 @@ test("Reduce Transparency gives the tab bar one plain blue and a dimmer pill, an
 test("with both settings on, the accents of Increase Contrast win and the opaque glass of Reduce Transparency wins", () => {
   const first = access.indexOf("prefers-reduced-transparency: reduce");
   const more = access.indexOf("prefers-contrast: more");
-  const last = access.lastIndexOf("prefers-reduced-transparency: reduce");
+  const last = access.indexOf("prefers-reduced-transparency: reduce", more);
   // Tab bar accents: Reduce Transparency's come first, Increase Contrast's after them.
   expect(first).toBeLessThan(more);
   expect(access.slice(first, more)).toContain("--lg-tab-accent");
   // Glass: Increase Contrast's translucent glass comes before Reduce Transparency's opaque glass.
   expect(more).toBeLessThan(last);
-  expect(access.slice(last)).toContain("--lg-transparency: 0;");
-  expect(access.slice(last)).not.toContain("--lg-tab-accent");
+  const both = access.indexOf("@media (prefers-reduced-transparency: reduce) and (prefers-contrast: more)");
+  expect(access.slice(last, both)).toContain("--lg-transparency: 0;");
+  expect(access.slice(last, both)).not.toContain("--lg-tab-accent");
+});
+
+test("with both settings on, glass is a little see-through, between the opaque glass of Reduce Transparency and the translucent glass of Increase Contrast, as on iOS", () => {
+  const css = block(access, "prefers-reduced-transparency: reduce) and (prefers-contrast: more");
+  // 83% white in light mode and 89% near-black in dark: an alert card and the tab bar come out
+  // 229 over black rising about 0.1 per step of backdrop (light), 28 rising about 0.07 (dark).
+  expect(css).toMatch(/:where\(:root, \[data-theme\]\) \{[^}]*--lg-glass-tinted: rgb\(255 255 255 \/ 0\.83\)/);
+  expect(css).toMatch(/:where\(\[data-theme="dark"\]\) \{[^}]*--lg-glass-tinted: rgb\(28 28 28 \/ 0\.89\)/);
+  expect(css).toMatch(/prefers-color-scheme: dark\) \{\s*:where\(:root:not\(\[data-theme="light"\]\)\) \{[^}]*--lg-glass-tinted: rgb\(28 28 28 \/ 0\.89\)/);
+  // It only loosens the tint: Reduce Transparency's `--lg-transparency: 0` stays, and nothing else moves.
+  expect(css).not.toContain("--lg-transparency");
+  expect(css.match(/--lg-[a-z-]+:/g)!.every((name) => name === "--lg-glass-tinted:")).toBe(true);
+  // It comes after both settings' own blocks, so it wins with both on, and it never applies with one.
+  const both = access.indexOf("@media (prefers-reduced-transparency: reduce) and (prefers-contrast: more)");
+  expect(both).toBeGreaterThan(access.indexOf("prefers-contrast: more"));
+  expect(both).toBeGreaterThan(access.lastIndexOf("@media (prefers-reduced-transparency: reduce) {"));
 });
 
 test("the progress bar's rail is the system fill iOS draws, 20% in light mode and 36% in dark, stronger than the segmented track's", () => {

@@ -117,7 +117,7 @@ Placement rules that matter:
 - Light and dark follow the system. Pin one with `data-theme="light"` or `data-theme="dark"` on any
   ancestor.
 - `--lg-transparency`, set anywhere above the glass: `0` fully tinted, `0.5` regular (default),
-  `1` clear. Reduce Transparency makes glass opaque and filled buttons the plain system colour; Increase Contrast makes glass heavier (still part see-through) and filled buttons, switches, sliders, progress bars and the tab bar's accent higher in contrast. A button's own `tint`, and any `--lg-fill`, `--lg-on` or `--lg-tab-accent` you set, are left as set.
+  `1` clear. Reduce Transparency makes glass opaque and filled buttons the plain system colour; Increase Contrast makes glass heavier (still part see-through) and filled buttons, switches, sliders, progress bars and the tab bar's accent higher in contrast. With both on, glass is nearly opaque but keeps a little of what's behind it, between the two. A button's own `tint`, and any `--lg-fill`, `--lg-on` or `--lg-tab-accent` you set, are left as set.
 - Colours to override in your CSS: `--lg-fill` (accent of filled buttons and sliders), `--lg-on`
   (switch on), `--lg-segmented-lens-color` (labels in a held segmented lens), `--lg-glass-tinted` (the tint below 0.5), `--lg-shine` (rim strength, 1 = iOS),
   and `--lg-contrast`/`--lg-brightness`/`--lg-saturate` (with `-small` variants for glass 60 pt or
