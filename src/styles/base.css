@@ -23,7 +23,10 @@
   --lg-stepper: rgb(0 0 0 / 0.05);
   --lg-thumb: #fff;
   --lg-scrim: rgb(0 0 0 / 0.2);
-  --lg-action: rgb(0 0 0 / 0.15);
+  /* An alert's action pill. iOS 27.2 draws it a fixed 31 levels darker than the card, which
+     a tint over the card can't follow exactly: this one stays within 10 levels of it over
+     white, grey and black pages (the old 15% was 13 off over black). */
+  --lg-action: rgb(0 0 0 / 0.18);
   /* What the alert card does to its backdrop. iOS draws it a little lighter than regular
      glass, and in dark mode not along regular glass's curve (see parity/). */
   --lg-card-contrast: 0.315;
@@ -81,7 +84,8 @@
   --lg-stepper: rgb(255 255 255 / 0.1);
   --lg-thumb: rgb(255 255 255 / 0.25);
   --lg-scrim: rgb(0 0 0 / 0.48);
-  --lg-action: rgb(255 255 255 / 0.1);
+  /* 28 levels lighter than the card on iOS 27.2; within 8 of that over every page (the old 10% was 14 off). */
+  --lg-action: rgb(255 255 255 / 0.145);
   --lg-card-contrast: 0.7;
   --lg-card-brightness: 0.94;
   --lg-card-saturate: 1.6;
@@ -132,7 +136,8 @@
     --lg-stepper: rgb(255 255 255 / 0.1);
     --lg-thumb: rgb(255 255 255 / 0.25);
     --lg-scrim: rgb(0 0 0 / 0.48);
-    --lg-action: rgb(255 255 255 / 0.1);
+    /* 28 levels lighter than the card on iOS 27.2; within 8 of that over every page (the old 10% was 14 off). */
+    --lg-action: rgb(255 255 255 / 0.145);
     --lg-card-contrast: 0.7;
     --lg-card-brightness: 0.94;
     --lg-card-saturate: 1.6;
