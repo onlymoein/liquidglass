@@ -40,6 +40,9 @@
   --lg-shadow: rgb(25 25 35 / 0.12);
   --lg-highlight: rgb(60 60 67 / 0.09);
   --lg-separator: rgb(0 0 0 / 0.1);
+  /* The edit menu's hairlines and page button, fitted to iOS 27: tones, not clear overlays. */
+  --lg-edit-line: rgb(51 51 51 / 0.115);
+  --lg-edit-more: rgb(118 118 128 / 0.085);
   --lg-fill-edge: 62%, #000;
   --lg-destructive: #ff383c;
   --lg-destructive-ink: #dc1e30;
@@ -88,6 +91,8 @@
   --lg-shadow: rgb(0 0 0 / 0.38);
   --lg-highlight: rgb(235 235 245 / 0.13);
   --lg-separator: rgb(235 235 245 / 0.16);
+  --lg-edit-line: rgb(84 84 84 / 0.5);
+  --lg-edit-more: rgb(118 118 128 / 0.19);
   --lg-destructive: #ff4245;
   --lg-destructive-ink: #ff8498;
   --lg-menu-destructive: #ff5254;
@@ -136,6 +141,8 @@
     --lg-shadow: rgb(0 0 0 / 0.38);
     --lg-highlight: rgb(235 235 245 / 0.13);
     --lg-separator: rgb(235 235 245 / 0.16);
+    --lg-edit-line: rgb(84 84 84 / 0.5);
+    --lg-edit-more: rgb(118 118 128 / 0.19);
     --lg-destructive: #ff4245;
     --lg-destructive-ink: #ff8498;
     --lg-menu-destructive: #ff5254;

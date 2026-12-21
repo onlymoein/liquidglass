@@ -19,8 +19,17 @@ export interface EditPlacement {
 /** The space kept between the menu and the edges of the window. */
 export const EDIT_EDGE = 8;
 
-/** The space between the menu and what it points at. */
-export const EDIT_GAP = 10;
+/** The space between the menu and what it points at: 15 points on iOS 27.2, above or below. */
+export const EDIT_GAP = 15;
+
+/**
+ * The room the chevron that turns the page takes: its 35px circle, and the 2px margins either
+ * side of it, one in and one out. Matches `.lg-edit-more` in the stylesheet.
+ */
+export const EDIT_CHEVRON = 35;
+
+/** The padding at each end of the row, which the items don't have. Matches `.lg-edit-row`. */
+export const EDIT_ROW_PADDING = 3;
 
 /**
  * Where the edit menu goes, given what it points at (a selection, a caret) and its own size.

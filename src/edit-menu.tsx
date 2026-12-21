@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
-import { EDIT_EDGE, paginate, placeEditMenu, type EditRect } from "./internal/edit-placement";
+import { EDIT_CHEVRON, EDIT_EDGE, EDIT_ROW_PADDING, paginate, placeEditMenu, type EditRect } from "./internal/edit-placement";
 import { reducedMotion } from "./internal/modal";
 import { fitLens, fitRim } from "./internal/refraction";
 import { useStyles } from "./internal/styles";
@@ -49,9 +49,6 @@ const LEAVE_MS = 140;
 /** How long it takes to come in, after which the glass can bend what's behind it. */
 const SETTLE_MS = 260;
 
-/** The width of the chevron that turns the page. Matches `.lg-edit-more` in the stylesheet. */
-const CHEVRON = 40;
-
 // The menu is measured and placed before it's first painted.
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -59,6 +56,9 @@ const viewport = () => ({
   width: document.documentElement.clientWidth || window.innerWidth,
   height: window.innerHeight,
 });
+
+/** What the items have to share: the window less its edges, and the row's own padding. */
+const roomOf = () => viewport().width - EDIT_EDGE * 2 - EDIT_ROW_PADDING * 2;
 
 const rectOf = (anchor: EditMenuAnchor): EditRect => ("getBoundingClientRect" in anchor ? anchor.getBoundingClientRect() : anchor);
 
@@ -85,8 +85,8 @@ function hide(card: HTMLElement) {
 }
 
 const chevron = (
-  <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M4 1.5 8.5 6 4 10.5" />
+  <svg viewBox="0 0 8 14" width="8" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M1.2 1.6 6.6 7 1.2 12.4" />
   </svg>
 );
 
@@ -207,12 +207,12 @@ export function EditMenu({
     if (!mounted) return;
     const card = cardRef.current!;
     const row = card.querySelector<HTMLElement>(".lg-edit-row")!;
-    const room = viewport().width - EDIT_EDGE * 2;
+    const room = roomOf();
 
     if (pages === null) {
       measuredAt.current = room;
       const widths = [...row.querySelectorAll<HTMLElement>("[data-item]")].map((item) => item.offsetWidth);
-      setPages(paginate(widths, room, CHEVRON));
+      setPages(paginate(widths, room, EDIT_CHEVRON));
       return;
     }
 
@@ -220,7 +220,7 @@ export function EditMenu({
       const target = latest.current.anchor;
       if (!target) return;
       // A window of another width has other pages.
-      if (viewport().width - EDIT_EDGE * 2 !== measuredAt.current) return setPages(null);
+      if (roomOf() !== measuredAt.current) return setPages(null);
       card.style.left = "0px";
       card.style.top = "0px";
       const size = { width: card.offsetWidth, height: card.offsetHeight };
