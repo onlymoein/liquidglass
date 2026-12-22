@@ -256,11 +256,11 @@ import { Popover, Slider } from "@onlymoein/liquidglass";
 
 A popover is a card of glass with an arrow, which grows out of its trigger and holds anything: text, controls, a small form. It's the iOS popover, not a menu, so what's in it is yours, and it isn't modal. Escape, a press outside, or moving focus out of it closes it. Escape returns focus to the trigger; a press outside or tabbing away leaves focus where it went. It opens in the top layer like `Menu`, so nothing can clip it.
 
-It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`, and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
+It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`, and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. It's UIKit's arrow as measured on iOS 27.2: 33 points wide, rising 12.6 with its rounded tip touching the trigger, and the card stands 10 points from the window. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
 
 With a `label` the trigger is a pill; without one, a round button with your `icon`, and `aria-label` names both it and the popover. `trigger` passes anything else to the button. Opened from the keyboard, focus starts on the first control in the popover; opened with a pointer it stays on the card, so nothing comes up ringed.
 
-The card is as wide as its content, between 200 and 340 points. Set `--lg-popover-width`, `--lg-popover-min-width`, `--lg-popover-max-width` and `--lg-popover-padding` (16px 20px) on the popover or any parent to change that.
+The card is as wide as its content, between 200 and 340 points. Set `--lg-popover-width`, `--lg-popover-min-width`, `--lg-popover-max-width`, `--lg-popover-padding` (16px 20px) and `--lg-popover-radius` (34px, as measured) on the popover or any parent to change that.
 
 #### Sheet and Alert
 

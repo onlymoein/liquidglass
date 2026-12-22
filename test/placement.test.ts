@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { EDGE, placeMenu, placePopover } from "../src/internal/placement";
+import { ARROW, EDGE, placeMenu, placePopover, POPOVER_EDGE, POPOVER_RADIUS } from "../src/internal/placement";
 
 const screen = { width: 400, height: 800 };
 const menu = { width: 220, height: 300 };
@@ -47,8 +47,9 @@ describe("placePopover", () => {
 
   test("stands below its trigger, centred, clear of it by its arrow's reach", () => {
     const place = placePopover({ left: 170, top: 100, width: 60, height: 40 }, card, arrowed, screen);
-    // The arrow is 10 tall and keeps 3 from the trigger.
-    expect(place).toEqual({ left: 70, top: 153, side: "bottom", height: 180, scrolls: false, arrow: 130, distance: 13 });
+    // UIKit's arrow is 12.6 tall and its tip touches the trigger.
+    expect(place.distance).toBe(ARROW.height);
+    expect(place).toEqual({ left: 70, top: 140 + ARROW.height, side: "bottom", height: 180, scrolls: false, arrow: 130, distance: ARROW.height });
   });
 
   test("floats a little further off without an arrow", () => {
@@ -61,14 +62,14 @@ describe("placePopover", () => {
     const trigger = { left: 100, top: 100, width: 40, height: 40 };
     expect(placePopover(trigger, card, { ...none, align: "start" }, screen).left).toBe(100);
     // Its trailing edge on the trigger's, which would put it off the window: it moves in.
-    expect(placePopover(trigger, card, { ...none, align: "end" }, screen).left).toBe(EDGE);
+    expect(placePopover(trigger, card, { ...none, align: "end" }, screen).left).toBe(POPOVER_EDGE);
     expect(placePopover({ ...trigger, left: 300 }, card, { ...none, align: "end" }, screen).left).toBe(340 - 260);
   });
 
   test("goes above its trigger when there isn't room below", () => {
     const place = placePopover({ left: 170, top: 650, width: 60, height: 40 }, card, arrowed, screen);
     expect(place.side).toBe("top");
-    expect(place.top).toBe(650 - 13 - 180);
+    expect(place.top).toBeCloseTo(650 - ARROW.height - 180, 6);
   });
 
   test("opens above when asked, and below when there's no room above", () => {
@@ -81,10 +82,10 @@ describe("placePopover", () => {
   test("points its arrow at the trigger's centre, but never round a corner", () => {
     // A trigger far to one side of the popover, which the window has moved in.
     const near = placePopover({ left: 0, top: 100, width: 40, height: 40 }, card, arrowed, screen);
-    expect(near.left).toBe(EDGE);
-    expect(near.arrow).toBe(28 + 14);
+    expect(near.left).toBe(POPOVER_EDGE);
+    expect(near.arrow).toBe(POPOVER_RADIUS + ARROW.width / 2);
     const far = placePopover({ left: 360, top: 100, width: 40, height: 40 }, card, arrowed, screen);
-    expect(far.arrow).toBe(260 - (28 + 14));
+    expect(far.arrow).toBe(260 - (POPOVER_RADIUS + ARROW.width / 2));
   });
 
   test("keeps its arrow inside a popover too narrow for the corners", () => {
@@ -97,11 +98,11 @@ describe("placePopover", () => {
     const low = placePopover({ left: 170, top: 600, width: 60, height: 40 }, tall, none, screen);
     expect(low.side).toBe("top");
     expect(low.scrolls).toBe(true);
-    expect(low.top).toBe(EDGE);
-    expect(low.height).toBe(600 - 8 - EDGE);
+    expect(low.top).toBe(POPOVER_EDGE);
+    expect(low.height).toBe(600 - 8 - POPOVER_EDGE);
     const high = placePopover({ left: 170, top: 100, width: 60, height: 40 }, tall, none, screen);
     expect(high.side).toBe("bottom");
     expect(high.scrolls).toBe(true);
-    expect(high.top + high.height).toBe(screen.height - EDGE);
+    expect(high.top + high.height).toBe(screen.height - POPOVER_EDGE);
   });
 });
