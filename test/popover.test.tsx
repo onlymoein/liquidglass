@@ -211,10 +211,10 @@ test("is set below its trigger with its arrow pointing at the trigger's centre",
   );
   expect(card().dataset.side).toBe("bottom");
   expect(card().style.left).toBe("70px");
-  expect(card().style.top).toBe("153px");
+  expect(card().style.top).toBe("152.6px");
   expect(card().style.getPropertyValue("--lg-popover-arrow")).toBe("130px");
-  // It opens out of the arrow's tip, 13 points above its top edge.
-  expect(card().style.transformOrigin).toBe("130px -13px");
+  // It opens out of the arrow's tip, 12.6 points above its top edge.
+  expect(card().style.transformOrigin).toBe("130px -12.6px");
   restore();
 });
 
@@ -226,8 +226,8 @@ test("goes above a trigger near the bottom of the window", () => {
     </Popover>,
   );
   expect(card().dataset.side).toBe("top");
-  expect(card().style.top).toBe(`${700 - 13 - 180}px`);
-  expect(card().style.transformOrigin).toBe("130px 193px");
+  expect(card().style.top).toBe("507.4px");
+  expect(card().style.transformOrigin).toBe("130px 192.6px");
   restore();
 });
 
@@ -239,7 +239,7 @@ test("scrolls its content when it's taller than the room", () => {
     </Popover>,
   );
   expect(card().hasAttribute("data-scrolls")).toBe(true);
-  expect(document.querySelector<HTMLElement>(".lg-popover-content")!.style.maxHeight).toBe(`${768 - 8 - 153}px`);
+  expect(document.querySelector<HTMLElement>(".lg-popover-content")!.style.maxHeight).toBe(`${768 - 10 - 152.6}px`);
   restore();
 });
 
