@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
-  Alert, Button, ContextMenu, Glass, Input, Menu, NavigationBar, PageControl, Popover, Progress, SearchField, SegmentedControl, Sheet, Slider, Spinner, Stepper, Switch, TabBar, Toolbar, ToolbarGroup,
+  Alert, Button, ConfirmationDialog, ContextMenu, Glass, Input, Menu, NavigationBar, PageControl, Popover, Progress, SearchField, SegmentedControl, Sheet, Slider, Spinner, Stepper, Switch, TabBar, Toolbar, ToolbarGroup,
 } from "../dist/index.js";
 import { icons, stroke, useCopied } from "./shared";
 
@@ -40,6 +40,27 @@ function MenuDemo() {
         { icon: stroke(icons.trash), label: "Delete", destructive: true },
       ]}
     />
+  );
+}
+
+function ConfirmationDialogDemo() {
+  const [last, setLast] = useState("Nothing chosen yet");
+  return (
+    <div className="line">
+      <ConfirmationDialog
+        label="Options"
+        title="Delete this shipment?"
+        message="This can't be undone."
+        trigger={{ size: "large" }}
+        actions={[
+          { label: "Archive", onSelect: () => setLast("Archived") },
+          { label: "Duplicate", onSelect: () => setLast("Duplicated") },
+          { label: "Delete", role: "destructive", onSelect: () => setLast("Deleted") },
+          { label: "Cancel", role: "cancel", onSelect: () => setLast("Cancelled") },
+        ]}
+      />
+      <span className="popover-text">{last}</span>
+    </div>
   );
 }
 
@@ -284,6 +305,21 @@ const TILES: Tile[] = [
 <Popover aria-label="About brightness" icon={<InfoIcon />} side="top" arrow={false}>
   It opens below its trigger, or above when there isn't room.
 </Popover>`,
+  },
+  {
+    title: "ConfirmationDialog",
+    how: "A popover with pill actions. Choose one, or press outside or Escape to cancel.",
+    demo: <ConfirmationDialogDemo />,
+    code: `<ConfirmationDialog
+  label="Options"
+  title="Delete this shipment?"
+  message="This can't be undone."
+  actions={[
+    { label: "Archive", onSelect: archive },
+    { label: "Delete", role: "destructive", onSelect: remove },
+    { label: "Cancel", role: "cancel" },
+  ]}
+/>`,
   },
   {
     title: "Switch",

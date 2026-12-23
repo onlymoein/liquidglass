@@ -1,5 +1,6 @@
 export { Alert, type AlertAction, type AlertProps } from "./alert";
 export { Button, type ButtonProps } from "./button";
+export { ConfirmationDialog, type ConfirmationDialogProps } from "./confirmation-dialog";
 export { Glass, type GlassProps } from "./glass";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
 export { GlassGroup, type GlassGroupProps } from "./glass-group";
