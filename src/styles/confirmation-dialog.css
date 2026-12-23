@@ -1,0 +1,61 @@
+/* Confirmation dialog */
+
+/* The popover, 240.33 wide, with its actions 207 wide and 16.67 in from each edge. */
+.lg-confirm {
+  --lg-popover-width: 240.33px;
+  --lg-popover-padding: 16.33px 16.67px 16px;
+}
+
+.lg-confirm-text {
+  margin: 0 0 18px;
+  padding: 7px 13.33px 0;
+  text-align: start;
+}
+
+.lg-confirm-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.lg-confirm-message {
+  margin: 5px 0 0;
+  color: var(--lg-confirm-message);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.lg-confirm-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.lg-confirm-action {
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  color: inherit;
+  background: var(--lg-confirm-action);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 160ms ease;
+}
+
+.lg-confirm-action:active {
+  filter: brightness(0.9);
+  transition-duration: 0s;
+}
+
+.lg-confirm-action[data-destructive] {
+  color: var(--lg-destructive-ink);
+}
+
+.lg-confirm-action:focus-visible {
+  outline: 2px solid var(--lg-ring);
+  outline-offset: -2px;
+}

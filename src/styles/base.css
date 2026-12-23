@@ -24,6 +24,8 @@
   --lg-thumb: #fff;
   --lg-scrim: rgb(0 0 0 / 0.2);
   --lg-action: rgb(0 0 0 / 0.15);
+  --lg-confirm-action: rgb(0 0 0 / 0.153);
+  --lg-confirm-message: rgb(60 60 67 / 0.7);
   --lg-sheet-opaque: #fff;
   --lg-fill-shade: 11%;
   --lg-fill-alpha: 100%;
@@ -79,6 +81,8 @@
   --lg-thumb: rgb(255 255 255 / 0.25);
   --lg-scrim: rgb(0 0 0 / 0.48);
   --lg-action: rgb(255 255 255 / 0.1);
+  --lg-confirm-action: rgb(255 255 255 / 0.2);
+  --lg-confirm-message: rgb(235 235 245 / 0.65);
   --lg-sheet-opaque: #1c1c1e;
   --lg-fill-shade: 0%;
   --lg-fill-alpha: 95%;
@@ -129,6 +133,8 @@
     --lg-thumb: rgb(255 255 255 / 0.25);
     --lg-scrim: rgb(0 0 0 / 0.48);
     --lg-action: rgb(255 255 255 / 0.1);
+    --lg-confirm-action: rgb(255 255 255 / 0.2);
+    --lg-confirm-message: rgb(235 235 245 / 0.65);
     --lg-sheet-opaque: #1c1c1e;
     --lg-fill-shade: 0%;
     --lg-fill-alpha: 95%;

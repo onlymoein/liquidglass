@@ -63,6 +63,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items`, `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds anything; not modal | `aria-label` (required), `children`, `label` (pill trigger), `icon`, `side: "auto" \| "bottom" \| "top"`, `align: "start" \| "center" \| "end"`, `arrow` (default true), `open`, `defaultOpen`, `onOpenChange`, `trigger` (props for the trigger `Button`) |
+| `ConfirmationDialog` | iOS's confirmation dialog on an iPhone: a popover with a title, a message and a stack of pill actions; `cancel` actions aren't drawn and run on Escape or a press outside | `actions` (`{ label, role?: "cancel" \| "destructive", onSelect? }[]`, required), `title`, `message`, `aria-label` (falls back to the title, then `label`), plus the `Popover` props (`label`, `icon`, `side`, `align`, `arrow`, `open`, `defaultOpen`, `onOpenChange`, `trigger`) |
 | `Sheet` | Bottom sheet with detents | `open`, `onOpenChange`, `detents: ("medium" \| "large")[]`, `aria-label` |
 | `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` |
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
@@ -106,7 +107,7 @@ Placement rules that matter:
 
 - `Toolbar` and `NavigationBar` go **first inside the element that scrolls**; they stick to its
   top. Don't wrap them in `position: fixed`.
-- `Menu`, `Popover`, `Sheet`, `Alert` and `ContextMenu` open in the top layer, so clipping and `z-index`
+- `Menu`, `Popover`, `ConfirmationDialog`, `Sheet`, `Alert` and `ContextMenu` open in the top layer, so clipping and `z-index`
   around them don't matter.
 - In a `Sheet`, drags that start on a slider, a text field, or anything marked
   `data-lg-no-sheet-drag` stay with that element.
