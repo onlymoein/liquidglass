@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ActionSheet, Alert, Button, ColorWell, ContextMenu, EditMenu, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroupPopover, Progress, ScrollEdge, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessoryTabBarSearch, Toolbar, ToolbarGroup,
+  ActionSheet, Alert, Button, ColorWell, ContextMenu, EditMenuDatePicker, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroupPopover, Progress, ScrollEdge, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessoryTabBarSearch, Toolbar, ToolbarGroup,
 } from "../dist/index.js";
 import { icons, stroke, useCopied } from "./shared";
 
@@ -118,6 +118,15 @@ function Editing() {
         ]}
       />
       <span className="edit-done" aria-live="polite">{done ? `Chose ${done}` : "\u00a0"}</span>
+    </div>
+  );
+}
+
+function Dates() {
+  const [date, setDate] = useState(() => new Date());
+  return (
+    <div className="rows">
+      <div className="row">Delivery <DatePicker aria-label="Delivery" value={date} onValueChange={setDate} /></div>
     </div>
   );
 }
@@ -596,6 +605,12 @@ const TILES: Tile[] = [
     how: "Tap the ring to open the picker: a grid, a spectrum, or sliders, and an opacity slider.",
     demo: <Colors />,
     code: `<ColorWell aria-label="Fill" value={color} onValueChange={setColor} />`,
+  },
+  {
+    title: "DatePicker",
+    how: "Tap the date: the calendar grows out of it. Pick a day, or tap outside to close.",
+    demo: <Dates />,
+    code: `<DatePicker aria-label="Delivery" value={date} onValueChange={setDate} />`,
   },
   {
     title: "PageControl",

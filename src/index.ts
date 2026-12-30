@@ -5,6 +5,7 @@ export { ColorWell, type ColorWellProps } from "./color-well";
 export { Glass, type GlassProps } from "./glass";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
 export { EditMenu, type EditMenuAnchor, type EditMenuItem, type EditMenuProps } from "./edit-menu";
+export { DatePicker, type DatePickerProps } from "./date-picker";
 export { GlassGroup, type GlassGroupProps } from "./glass-group";
 export { Input, type InputProps } from "./input";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";

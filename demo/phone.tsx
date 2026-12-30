@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { ActionSheet, Alert, Button, ColorWell, Menu, NavigationBar, Picker, PickerGroupPopoverScrollEdge, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarSearch, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
+import { ActionSheet, Alert, Button, ColorWellDatePicker, Menu, NavigationBar, Picker, PickerGroupPopoverScrollEdge, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarSearch, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
 import { icons, stroke } from "./shared";
 
 interface Swatch {
@@ -148,6 +148,7 @@ export function Phone() {
                 <label className="row">Sync <Switch aria-label="Sync" /></label>
                 <div className="row">Tint <ColorWell aria-label="Tint" value={tint ?? "#0088ff"} onValueChange={setTint} /></div>
                 <div className="row">Columns <Stepper aria-label="Columns" value={size} min={1} max={4} onValueChange={setSize} /></div>
+                <div className="row">Print by <DatePicker aria-label="Print by" min={new Date()} /></div>
               </div>
               <div className="group">
                 <div className="row column">Finish <SegmentedControl aria-label="Finish" className="wide" defaultValue="matte" items={[{ value: "matte", label: "Matte" }, { value: "satin", label: "Satin" }, { value: "gloss", label: "Gloss" }]} /></div>
