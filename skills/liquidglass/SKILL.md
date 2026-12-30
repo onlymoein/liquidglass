@@ -82,6 +82,9 @@ for a router's navigate, and ⌘, Ctrl, Shift or the middle button opens a new t
 `checked` with `keepOpen: true` for settings like a theme picker. `items` makes an item a
 submenu: choosing it opens a second glass card over the menu, titled with the item, and
 choosing the title (or Escape, or ←) folds it back. `Menu` opens submenus; `ContextMenu` doesn't yet.
+With a `checked` item, every row leaves a gutter for the checkmark. A menu that opens upward
+lists its items from the bottom, like iOS (sections and rows reversed, headings stay on top of
+their rows); write `items` in reading order and leave the reversing to the Menu.
 
 ```tsx
 <Toolbar aria-label="Notes">

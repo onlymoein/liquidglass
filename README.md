@@ -288,6 +288,8 @@ import { Menu } from "@onlymoein/liquidglass";
 - An item with `href` is a link: `onSelect` runs instead if it's given, for your router, and ⌘, Ctrl, Shift or the middle button opens a new tab.
 - `checked` shows a checkmark, and `keepOpen` leaves the menu open so the change can be seen.
 - `items` on an item makes it a submenu, as on iOS: choosing it opens a second card of glass over the menu, grown out of that row and titled with it, while the menu behind shrinks and dims. Choosing the title, Escape or ← folds the card back into its row, and → opens one from the keyboard. Submenus can nest. Web only for now, and `ContextMenu` doesn't open them yet.
+- With a `checked` item in the menu, every row leaves a gutter for the checkmark, so the labels line up as on iOS.
+- Where there's no room below, the menu opens upward and lists its items from the bottom, like iOS: sections and rows run in reverse, with each heading still above its own rows. `items` stays in the order you wrote it.
 - It opens in the top layer, so nothing around the trigger can clip it.
 
 #### Popover

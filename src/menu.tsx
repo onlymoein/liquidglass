@@ -5,6 +5,7 @@ import { safeHref } from "./internal/href";
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
 import { hideFromTopLayer, showInTopLayer, triggerRect, viewport } from "./internal/anchor";
+import { upwardOrder } from "./internal/menu-order";
 import { placeMenu, type Placement } from "./internal/placement";
 import { fitLens, rimAt } from "./internal/refraction";
 import { createSpring, prefersReducedMotion } from "./internal/spring";
@@ -209,6 +210,22 @@ const viewport = () => ({
   height: window.innerHeight,
 });
 
+// The menu measured at its own size, and where it goes over its trigger. It has to be in the top layer.
+function placed(trigger: HTMLElement, card: HTMLElement, side?: "bottom" | "top") {
+  card.style.left = "0px";
+  card.style.top = "0px";
+  card.style.setProperty("--lg-menu-min-width", `${trigger.offsetWidth}px`);
+  const start = triggerRect(trigger);
+  const place: Placement = placeMenu(
+    start,
+    { width: card.offsetWidth, height: card.offsetHeight },
+    card.dataset.align as "start" | "center" | "end",
+    viewport(),
+    side,
+  );
+  return { start, place };
+}
+
 // In the top layer, the menu is above everything on the page, and nothing that scrolls or
 // clips around its trigger can cut it off.
 // The attribute goes on only where the browser has popovers: elsewhere it can hide the menu.
@@ -264,6 +281,9 @@ export function Menu({
   // The submenus stacked over the menu, bottom first. One that's folding back is still here, shut.
   const [subs, setSubs] = useState<Sub[]>([]);
   const opened = subs.filter((sub) => sub.open).map((sub) => sub.path.join("."));
+  // Which way the menu opens, once it's been measured over its trigger: it lists its rows from the
+  // bottom when it opens upward, so this is known before they're placed.
+  const [opensUp, setOpensUp] = useState<boolean | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLSpanElement>(null);
@@ -309,26 +329,27 @@ export function Menu({
     if (phase === "closed") setSubs((all) => (all.length ? [] : all));
   }, [phase]);
 
+  // Measured first, with its rows in their own order, to see which way it opens.
   useLayout(() => {
-    if (!mounted) return;
+    if (!mounted) return setOpensUp(null);
+    show(cardRef.current!);
+    setOpensUp(placed(triggerRef.current!, cardRef.current!).place.side === "top");
+  }, [mounted]);
+
+  const ready = mounted && opensUp !== null;
+  useLayout(() => {
+    if (!ready) return;
     const trigger = triggerRef.current!;
     const card = cardRef.current!;
     const surface = surfaceRef.current!;
     const glyph = glyphRef.current!;
     const content = contentRef.current!;
 
-    // Measured at its own size first, then placed over the trigger.
+    // Measured again at its own size, now in the order it's listed in, then placed over the trigger.
     showInTopLayer(card);
-    card.style.left = "0px";
-    card.style.top = "0px";
-    card.style.setProperty("--lg-menu-min-width", `${trigger.offsetWidth}px`);
-    const start = triggerRect(trigger);
-    const place: Placement = placeMenu(
-      start,
-      { width: card.offsetWidth, height: card.offsetHeight },
-      card.dataset.align as "start" | "center" | "end",
-      viewport(),
-    );
+    card.style.left// Its side stays the one it was first measured to take, which the order was chosen for: the
+    // rows can differ by a few points once reversed, and must not tip it over to the other side.
+    const { start, place } = placed(trigger, card, opensUp ? "top" : "bottom");
     card.dataset.side = place.side;
     if (place.scrolls) {
       card.dataset.scrolls = "";
@@ -741,7 +762,15 @@ export function Menu({
       window.removeEventListener("resize", follow);
       hideFromTopLayer(card);
     };
-  }, [mounted]);
+  }, [ready]);
+
+  // Each entry keeps its place in `items`, which is what choosing one looks up.
+  const entries = items.map((item, index) => ({ item, index }));
+  const listed = opensUp
+    ? upwardOrder(entries, ({ item }) => (item === "separator" ? "separator" : "heading" in item ? "heading" : "row"))
+    : entries;
+  // With a choice in the menu, every row leaves room for its checkmark, so the labels line up.
+  const gutter = items.some((item) => isItem(item) && item.checked !== undefined);
 
   return (
     <div className={cx("lg-menu", className)} style={style}>
@@ -785,6 +814,7 @@ export function Menu({
           data-phase={phase}
           data-align={align}
           data-label={label == null ? undefined : ""}
+          data-gutter={gutter ? "" : undefined}
         >
           <span ref={surfaceRef} className="lg-glass lg-menu-surface" data-size-fixed aria-hidden />
           <span ref={glyphRef} className="lg-menu-glyph" aria-hidden>
@@ -792,7 +822,10 @@ export function Menu({
           </span>
           <div ref={contentRef} role="none" className="lg-menu-content">
             <span className="lg-menu-plate" aria-hidden />
-            {renderEntries(items, [], opened)}
+            {renderEntrieslisted.map(({ item, index }) => {
+              if (item === "separator") return <div key={index} role="separator" className="lg-menu-separator" />;
+              if ("heading" in item) {
+                return (items, [], opened)}
           </div>
           {subs.map((sub) => {
             const key = sub.path.join(".");
