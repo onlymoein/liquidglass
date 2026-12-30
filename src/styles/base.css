@@ -25,7 +25,7 @@
   --lg-tab-accent: #005fc9;
   --lg-fill-preferred: initial;
   --lg-fill-subtle: rgb(118 118 128 / 0.12);
-  /* Measured on iOS 27.2: the stepper's fill, its divider and the activity indicator's lit blade. */
+  /* Measured on iOS 27.2: the stepper's fill, its divider and the activity indicator's lit blade. */--lg-progress-rail: rgb(118 118 128 / 0.2);
   --lg-stepper: rgb(118 118 128 / 0.125);
   --lg-stepper-divider: rgb(60 60 67 / 0.3);
   --lg-spinner: rgb(60 60 67 / 0.51);
@@ -100,6 +100,7 @@
   /* An alert's preferred action in dark mode: iOS 27 draws it a brighter cyan than a filled button. */
   --lg-fill-preferred: rgb(46 192 255);
   --lg-fill-subtle: rgb(118 118 128 / 0.24);
+  --lg-progress-rail: rgb(118 118 128 / 0.36);
   --lg-stepper: rgb(118 118 128 / 0.15);
   --lg-stepper-divider: rgb(235 235 245 / 0.3);
   --lg-spinner: rgb(235 235 245 / 0.47);
@@ -162,6 +163,7 @@
     --lg-tab-accent: #62dcff;
     --lg-fill-preferred: rgb(46 192 255);
     --lg-fill-subtle: rgb(118 118 128 / 0.24);
+    --lg-progress-rail: rgb(118 118 128 / 0.36);
     --lg-stepper: rgb(118 118 128 / 0.15);
     --lg-stepper-divider: rgb(235 235 245 / 0.3);
     --lg-spinner: rgb(235 235 245 / 0.47);
