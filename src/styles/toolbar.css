@@ -41,7 +41,7 @@
   mask-image: linear-gradient(#000 40%, transparent);
 }
 
-/* 44 points tall on iOS: a lone icon is a circle, and icons in a group are 50 wide. */
+/* 44 points tall on iOS, and a lone icon is a circle. */
 .lg-toolbar-group {
   display: flex;
   align-items: center;
@@ -54,12 +54,49 @@
   border-radius: 22px;
 }
 
-.lg-toolbar-group > .lg-button[data-icon="only"] {
-  width: 50px;
+/*
+ * What a bar's buttons are sized to, measured on the iOS 27.2 simulator. iOS
+ * sizes each button to its content and leaves 16pt between the buttons of one
+ * capsule, so the padding here is that gap split in two plus the button's own:
+ * a label has 16.5 either side alone, and in a shared capsule 15.5 between
+ * buttons and 10.75 at its ends; an icon (about 20pt of ink in its 26pt box)
+ * has 14.3 between buttons and 10.5 at the ends. Capsules come out as iOS's do:
+ * "Edit" 62.3 wide, two icons 101, three 156.7, an icon and "Done" 117.
+ * The first and last are found among buttons only, so the copy layers some
+ * browsers lay beside each button don't hide them.
+ */
+.lg-toolbar-group > .lg-button:not([data-icon]) {
+  padding: 0 15.5px;
 }
 
-.lg-toolbar-group > .lg-button[data-icon="only"]:only-child {
+.lg-toolbar-group > .lg-button:not([data-icon]):first-of-type {
+  padding-left: 10.75px;
+}
+
+.lg-toolbar-group > .lg-button:not([data-icon]):last-of-type {
+  padding-right: 10.75px;
+}
+
+.lg-toolbar-group > .lg-button:not([data-icon]):only-of-type {
+  padding: 0 16.5px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"] {
+  width: auto;
+  padding: 0 14.3px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:first-of-type {
+  padding-left: 10.5px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:last-of-type {
+  padding-right: 10.5px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:only-of-type {
   width: 44px;
+  padding: 0;
 }
 
 .lg-toolbar-group > .lg-button > svg {
