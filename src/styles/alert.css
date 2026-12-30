@@ -96,7 +96,7 @@
 }
 
 .lg-alert-action[data-destructive] {
-  color: var(--lg-destructive-ink);
+  color: var(--lg-alert-destructive);
 }
 
 /* iOS leaves 16pt under the message when a field follows, then 20pt before the buttons. */
