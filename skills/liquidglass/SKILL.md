@@ -63,7 +63,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `Stepper` | Minus/plus buttons | `value`, `onValueChange`, `min`, `max`, `step` |
 | `SegmentedControl` | One of a few choices | `items: { value, label, disabled? }[]`, `value`, `onValueChange` |
 | `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"` |
-| `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items`, `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
+| `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items` (an item's own `items` make it a submenu), `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds anything; not modal | `aria-label` (required), `children`, `label` (pill trigger), `icon`, `side: "auto" \| "bottom" \| "top"`, `align: "start" \| "center" \| "end"`, `arrow` (default true), `open`, `defaultOpen`, `onOpenChange`, `trigger` (props for the trigger `Button`) |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection; never takes focus or the selection | `items: { label, onSelect?, disabled? }[]`, `anchor` (a rect, or a `Range` or element), `open`, `onOpenChange`, `aria-label` |
@@ -79,7 +79,9 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 Menu items are `{ label, icon?, onSelect?, href?, checked?, keepOpen?, destructive?, disabled? }`,
 `{ heading }`, or `"separator"`. `href` makes an item a link: `onSelect` runs instead if given,
 for a router's navigate, and ⌘, Ctrl, Shift or the middle button opens a new tab. Use
-`checked` with `keepOpen: true` for settings like a theme picker.
+`checked` with `keepOpen: true` for settings like a theme picker. `items` makes an item a
+submenu: choosing it opens a second glass card over the menu, titled with the item, and
+choosing the title (or Escape, or ←) folds it back. `Menu` opens submenus; `ContextMenu` doesn't yet.
 
 ```tsx
 <Toolbar aria-label="Notes">
