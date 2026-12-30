@@ -13,6 +13,7 @@ export { PageControl, type PageControlProps } from "./page-control";
 export { Picker, PickerGroup, type PickerItem, type PickerProps } from "./picker";
 export { Popover, type PopoverProps } from "./popover";
 export { Progress, Spinner, type ProgressProps, type SpinnerProps } from "./progress";
+export { ScrollEdge, type ScrollEdgeProps } from "./scroll-edge";
 export { SearchField, type SearchFieldProps } from "./search-field";
 export { SegmentedControl, type SegmentedControlProps, type SegmentedItem } from "./segmented-control";
 export { Sheet, type SheetDetent, type SheetProps } from "./sheet";

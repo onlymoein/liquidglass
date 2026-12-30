@@ -18,6 +18,7 @@ export const ORDER: readonly string[] = [
   "toolbar",
   "navigation-bar",
   "sidebar",
+  "scroll-edge",
   "glass-group",
   "segmented-control",
   "stepper",

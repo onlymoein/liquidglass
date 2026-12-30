@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { ActionSheet, Alert, Button, ColorWell, Menu, NavigationBar, Picker, PickerGroupPopover, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarSearch, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
+import { ActionSheet, Alert, Button, ColorWell, Menu, NavigationBar, Picker, PickerGroupPopoverScrollEdge, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarSearch, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
 import { icons, stroke } from "./shared";
 
 interface Swatch {
@@ -176,6 +176,7 @@ export function Phone() {
             </div>
           </>
         )}
+        <ScrollEdge />
       </div>
 
       <div className="phone-tabs" style={tint ? ({ "--lg-tab-accent": tint } as CSSProperties) : undefined}>

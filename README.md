@@ -173,6 +173,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `Toolbar`, `ToolbarGroup` | A bar of actions that frosts as content scrolls under it | ✓ | |
 | `NavigationBar` | A screen's top bar: back button, actions, a large title that slides into the bar | ✓ | |
 | `Sidebar` | A panel of glass for an app's destinations, with rows that fill when chosen and sections that fold away | ✓ | |
+| `ScrollEdge` | The frosted band that fades in under a bar floating over scrolling content | ✓ | |
 | `Input`, `SearchField` | Text fields set in glass | ✓ | |
 | `ContextMenu` | A menu that opens when you hold something down or right-click it | ✓ | |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds whatever you put in it | ✓ | |
@@ -189,7 +190,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 Every control can be **controlled** (`value` / `checked` / `open` with `onValueChange` / `onCheckedChange` / `onOpenChange`) or **uncontrolled** (`defaultValue` / `defaultChecked` / `defaultOpen`).
 
 <details>
-<summary><b>Web components in detail</b>: Toolbar, NavigationBar, Sidebar, Menu, PopoverSlider, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
+<summary><b>Web components in detail</b>: Toolbar, NavigationBar, SidebarScrollEdge, Menu, PopoverSlider, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
 
 #### Toolbar
 
@@ -247,6 +248,20 @@ import { Sidebar } from "@onlymoein/liquidglass";
 ```
 
 The panel iPad and Mac apps float beside their content. It fills the height of whatever holds it, 320 points wide unless `--lg-sidebar-width` says otherwise, so inset it from the edges yourself. The chosen row is filled with a capsule, icons take the accent colour, and a section with `collapsible` folds away from its heading. `open={false}` slides it out to the left and makes it inert; the button that brings it back is yours. A row with an `href` is a link (`link` swaps in your router's component), and `javascript:` and `data:` URLs are dropped. The arrow keys move between rows and headings.
+
+#### ScrollEdge
+
+```tsx
+import { ScrollEdge, TabBar } from "@onlymoein/liquidglass";
+
+<div className="screen" style={{ overflowY: "auto" }}>
+  {content}
+  <ScrollEdge />
+</div>
+<TabBar aria-label="Sections" items={items} />
+```
+
+Put it last inside whatever scrolls, and when content runs under the bottom of the screen, a frosted band fades in beneath the tab bar or bottom toolbar, as on iOS. It fades out again once the scroll reaches the end. `edge="soft"` is iOS 26's lighter blur, `size` is how tall the band is in pixels (100 by default: the bar, then a 24px fade), and `side="top"` goes first and guards the top for a bar that isn't a `Toolbar`, which frosts its own edge. Reduce Transparency swaps the blur for a plain fade. The band is at stacking level 0, so a bar that comes after it in the page paints over it; a bar that comes before it needs a `z-index` of 1 or more.
 
 #### Menu
 
