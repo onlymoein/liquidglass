@@ -22,7 +22,11 @@
   --lg-saturate-small: 2;
   --lg-dark: initial;
   --lg-drop-strength: 1;
-  --lg-tab-accent: #005fc9;
+  /* iOS draws the selected tab's accent from what's behind the bar: in light mode (0,102,211) over
+     grey 64 and (0,121,236) over grey 192, in dark mode (35,180,255) over grey 64 and (73,218,255)
+     over grey 192. CSS can't read the backdrop, so each mode takes the value over the page it
+     usually has: light over a light one, dark over a dark one. */
+  --lg-tab-accent: #0079ec;
   --lg-fill-preferred: initial;
   --lg-fill-subtle: rgb(118 118 128 / 0.12);
   /* Measured on iOS 27.2: the stepper's fill, its divider and the activity indicator's lit blade. */--lg-progress-rail: rgb(118 118 128 / 0.2);
@@ -96,7 +100,7 @@
   /* Chromium can run the real curve; everywhere else falls back to the tone. */
   --lg-dark: opacity(1);
   --lg-drop-strength: 1.6;
-  --lg-tab-accent: #62dcff;
+  --lg-tab-accent: #23b4ff;
   /* An alert's preferred action in dark mode: iOS 27 draws it a brighter cyan than a filled button. */
   --lg-fill-preferred: rgb(46 192 255);
   --lg-fill-subtle: rgb(118 118 128 / 0.24);
@@ -160,7 +164,7 @@
     /* Chromium can run the real curve; everywhere else falls back to the tone. */
     --lg-dark: opacity(1);
     --lg-drop-strength: 1.6;
-    --lg-tab-accent: #62dcff;
+    --lg-tab-accent: #23b4ff;
     --lg-fill-preferred: rgb(46 192 255);
     --lg-fill-subtle: rgb(118 118 128 / 0.24);
     --lg-progress-rail: rgb(118 118 128 / 0.36);
