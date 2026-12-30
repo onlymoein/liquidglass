@@ -7,6 +7,7 @@ import { reducedMotion, useModal } from "./internal/modal";
 import { fitRim } from "./internal/refraction";
 import { useStyles } from "./internal/styles";
 import actionSheetCss from "./styles/action-sheet.css?inline";
+import alertCss from "./styles/alert.css?inline";
 import layerCss from "./styles/layer.css?inline";
 
 export interface ActionSheetProps {
@@ -25,22 +26,23 @@ export interface ActionSheetProps {
   "aria-label"?: string;
 }
 
-const LEAVE_MS = 240;
+// The alert's: it leaves the way an alert does.
+const LEAVE_MS = 120;
 
 /**
- * The iOS action sheet: a short list of choices that comes up from the bottom as
- * floating glass, with Cancel apart from the rest. Closes when an action is chosen
- * or when the screen around it is tapped.
+ * The iOS action sheet: a short list of choices in the alert's glass card, a stack of pills
+ * with Cancel last, and a title and message that start at the leading edge. Closes when an
+ * action is chosen or when the screen around it is tapped.
  */
 export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange, title, message, actions, className, "aria-label": label }: ActionSheetProps): JSX.Element {
-  useStyles(["layer", layerCss], ["action-sheet", actionSheetCss]);
+  useStyles(["layer", layerCss], ["alert", alertCss], ["action-sheet", actionSheetCss]);
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const cancelRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const cancel = actions.find((action) => action.role === "cancel");
-  const choices = actions.filter((action) => action !== cancel);
+  // Cancel is the last pill, wherever the list has it.
+  const ordered = cancel ? [...actions.filter((action) => action !== cancel), cancel] : actions;
   const dismiss = () => {
     cancel?.onSelect?.();
     setOpen(false);
@@ -52,12 +54,10 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
   });
 
   const shown = phase !== "closed";
-  const hasCancel = cancel !== undefined;
   useEffect(() => {
     if (!shown) return;
-    const stops = [listRef.current, cancelRef.current].filter((card) => card !== null).map((card) => fitRim(card));
-    return () => stops.forEach((stop) => stop());
-  }, [shown, hasCancel]);
+    return fitRim(cardRef.current!);
+  }, [shown]);
 
   useEffect(() => {
     if (phase !== "leaving") return;
@@ -82,7 +82,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
     <button
       key={index}
       type="button"
-      className="lg-action-sheet-action"
+      className="lg-alert-action lg-action-sheet-action"
       data-destructive={action.role === "destructive" ? "" : undefined}
       data-cancel={action === cancel ? "" : undefined}
       onClick={() => {
@@ -99,7 +99,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
   return (
     <dialog
       ref={dialogRef}
-      className={cx("lg-modal lg-action-sheet", className)}
+      className={cx("lg-modal lg-alert lg-action-sheet", className)}
       data-phase={phase}
       aria-labelledby={titled ? `${id}-title` : undefined}
       aria-label={titled ? undefined : label}
@@ -109,31 +109,26 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
       {shown ? (
         <>
           <span className="lg-modal-scrim" aria-hidden onClick={() => phase === "open" && dismiss()} />
-          <div className="lg-action-sheet-stack">
-            <div ref={listRef} className="lg-glass lg-action-sheet-card">
-              <div className="lg-action-sheet-body">
-                {titled || described ? (
-                  <div className="lg-action-sheet-header">
-                    {titled ? (
-                      <h2 id={`${id}-title`} className="lg-action-sheet-title">
-                        {title}
-                      </h2>
-                    ) : null}
-                    {described ? (
-                      <p id={`${id}-message`} className="lg-action-sheet-message">
-                        {message}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-                {choices.map(row)}
+          <div ref={cardRef} className="lg-glass lg-alert-card">
+            <div className="lg-action-sheet-body">
+              {titled || described ? (
+                <div className="lg-alert-text">
+                  {titled ? (
+                    <h2 id={`${id}-title`} className="lg-alert-title">
+                      {title}
+                    </h2>
+                  ) : null}
+                  {described ? (
+                    <p id={`${id}-message`} className="lg-alert-message">
+                      {message}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="lg-alert-actions" data-stacked="" data-bare={titled || described ? undefined : ""}>
+                {ordered.map(row)}
               </div>
             </div>
-            {cancel ? (
-              <div ref={cancelRef} className="lg-glass lg-action-sheet-card">
-                <div className="lg-action-sheet-body">{row(cancel, choices.length)}</div>
-              </div>
-            ) : null}
           </div>
         </>
       ) : null}

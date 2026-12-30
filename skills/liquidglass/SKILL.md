@@ -70,7 +70,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `DatePicker` | A date, a time or both, iOS's compact date picker: a calendar or wheels open from the capsule | `mode: "date" \| "time" \| "dateAndTime"`, `value`, `onValueChange`, `min`, `max`, `locale`, `firstDayOfWeek`, `name` |
 | `Sheet` | Bottom sheet with detents | `open`, `onOpenChange`, `detents: ("medium" \| "large")[]`, `aria-label` |
 | `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", preferred?, disabled?, onSelect?(values) }[]`, `fields?: { placeholder?, defaultValue?, type? }[]` |
-| `ActionSheet` | A list of choices rising from the bottom as floating glass, Cancel in a card of its own | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
+| `ActionSheet` | A list of choices in the alert's glass card, one pill each, Cancel last | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum you flick or drag, the chosen one in a capsule; `PickerGroup` sets several side by side under one capsule | `aria-label` (on the wheel), `items: { value, label }[]`, `value`, `defaultValue`, `onValueChange`, `rows` (odd, 3 to 9, default 5) |
 | `ColorWell` | A round swatch that opens the colour picker (grid, spectrum, sliders, opacity) | `value` (hex: `#rrggbb` or `#rrggbbaa`), `defaultValue`, `onValueChange`, `supportsAlpha`, `title`, `swatches` |

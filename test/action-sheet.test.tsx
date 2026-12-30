@@ -38,18 +38,28 @@ test("runs the chosen action, then closes after animating out", () => {
   vi.useRealTimers();
 });
 
-test("puts the cancel action in a card of its own, last, whatever its place in the list", () => {
+test("stacks the choices in the alert's card, with the cancel action last whatever its place in the list", () => {
   render(<ActionSheet open title="Share" actions={[{ label: "Cancel", role: "cancel" }, { label: "Copy" }, { label: "Mail" }]} />);
-  const cards = document.querySelectorAll(".lg-action-sheet-card");
-  expect(cards).toHaveLength(2);
-  expect([...cards[0]!.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Copy", "Mail"]);
-  expect([...cards[1]!.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancel"]);
-  expect(cards[1]!.querySelector("button")!.hasAttribute("data-cancel")).toBe(true);
+  expect(document.querySelectorAll(".lg-alert-card")).toHaveLength(1);
+  const stack = document.querySelector(".lg-alert-actions")!;
+  expect(stack.hasAttribute("data-stacked")).toBe(true);
+  expect([...stack.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Copy", "Mail", "Cancel"]);
+  expect(stack.querySelectorAll("[data-cancel]")).toHaveLength(1);
+  expect(stack.lastElementChild!.hasAttribute("data-cancel")).toBe(true);
+  // Each is a pill of the alert's.
+  expect([...stack.querySelectorAll("button")].every((button) => button.classList.contains("lg-alert-action"))).toBe(true);
 });
 
-test("has one card when there's no cancel action", () => {
+test("a sheet with no title or message is just the pills, which take the card's inset above them too", () => {
+  render(<ActionSheet open aria-label="Share options" actions={[{ label: "Copy" }]} />);
+  expect(document.querySelector(".lg-alert-text")).toBeNull();
+  expect(document.querySelector(".lg-alert-actions")!.hasAttribute("data-bare")).toBe(true);
+});
+
+test("a sheet with a title leaves the pills their own inset", () => {
   render(<ActionSheet open title="Share" actions={[{ label: "Copy" }]} />);
-  expect(document.querySelectorAll(".lg-action-sheet-card")).toHaveLength(1);
+  expect(document.querySelector(".lg-alert-text")).not.toBeNull();
+  expect(document.querySelector(".lg-alert-actions")!.hasAttribute("data-bare")).toBe(false);
 });
 
 test("Escape runs the cancel action", () => {

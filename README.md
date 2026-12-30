@@ -181,7 +181,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `DatePicker` | A date, a time or both on capsules that open a calendar or time wheels on glass | ✓ | |
 | `Sheet` | A sheet that rises from the bottom and drags between heights | ✓ | |
 | `Alert` | A modal question with pill buttons, text fields and a preferred action | ✓ | |
-| `ActionSheet` | A list of choices that rises from the bottom as floating glass, with Cancel in a card of its own | ✓ | |
+| `ActionSheet` | A list of choices in the alert's glass card, one pill each, with Cancel last | ✓ | |
 | `PageControl` | Page dots on iOS's frosted capsule, eight at most in view | ✓ | |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum that you flick or drag to one, with the chosen row in a capsule | ✓ | |
 | `ColorWell` | A round swatch in a ring of colours that opens a picker: grid, spectrum, sliders, opacity and an eyedropper | ✓ | |
@@ -371,7 +371,7 @@ An `Alert` with `fields` takes focus in the first one, and the action gets what 
 
 A sheet rests at half height as floating glass, and at full height as an opaque panel. `detents` chooses which heights it has. Drag it from anywhere, not just the handle. Scrolling content inside it hands drags back and forth as on iOS. Drags that start on a slider, a text field or anything marked `data-lg-no-sheet-drag` stay with that element.
 
-An action sheet takes the same `actions` as an alert. It puts the `cancel` action in a card of its own below the others, and Escape, or a tap anywhere outside the sheet, does what Cancel does. Up and down move between its choices.
+An action sheet takes the same `actions` as an alert. It is the alert's card, as iOS 27 draws it on an iPhone: centred a little below the middle, with the title and message at the leading edge and each choice a pill in a stack. The `cancel` action is the last pill, wherever the list has it, and Escape, or a tap anywhere outside the sheet, does what Cancel does. Up and down move between its choices. It doesn't point at a button the way iOS's does when it has a source view; that form, which is narrower and leaves Cancel out, isn't drawn yet.
 
 #### TabBar
 
