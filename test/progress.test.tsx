@@ -49,3 +49,23 @@ test("a spinner's blades are iOS 27's: 14, 20 and 37 points across, lit one at a
   expect(css).toMatch(/@keyframes lg-spin\s*\{\s*from\s*\{\s*opacity: 1;\s*\}\s*50%,\s*to\s*\{\s*opacity: 0\.32;/);
   expect(rule("base", ":where(:root, [data-theme=\"light\"])")).toContain("--lg-spinner: rgb(60 60 67 / 0.51)");
 });
+
+test("a value that isn't a number reads as empty rather than as NaN", () => {
+  render(<Progress aria-label="Upload" value={Number.NaN} />);
+  const bar = screen.getByRole("progressbar", { name: "Upload" });
+  expect(bar.getAttribute("aria-valuenow")).toBe("0");
+  expect(bar.style.getPropertyValue("--lg-progress")).toBe("0");
+});
+
+// iOS 27.2's ProgressView: the fill is a capsule as wide as the value, never under 8pt, and
+// gone at 0; the track is the system fill, not the library's lighter one.
+test("draws iOS's capsule fill, with an 8pt floor, and hides it at zero", () => {
+  render(<Progress aria-label="Upload" value={0.01} />);
+  const css = document.querySelector('style[data-liquidglass="progress"]')!.textContent!;
+  expect(css).toContain("width: max(8px, calc(var(--lg-progress) * 100%))");
+  expect(css).toContain('.lg-progress[aria-valuenow="0"] .lg-progress-fill');
+  expect(css).toContain("background: var(--lg-progress-track)");
+  const base = document.querySelector('style[data-liquidglass="base"]')!.textContent!;
+  expect(base).toContain("--lg-progress-track: rgb(120 120 128 / 0.2)");
+  expect(base).toContain("--lg-progress-track: rgb(120 120 128 / 0.36)");
+});
