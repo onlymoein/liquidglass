@@ -18,6 +18,15 @@
   width: var(--lg-card-width);
   border-radius: 33px;
   box-shadow: 0 8px 40px rgb(0 0 0 / 0.18);
+  /* The card's own tone, from the card tokens, whatever its height. In dark mode that's the
+     CSS filters on every browser, as the card isn't on regular glass's curve. */
+  --lg-contrast: var(--lg-card-contrast);
+  --lg-brightness: var(--lg-card-brightness);
+  --lg-saturate: var(--lg-card-saturate);
+  --lg-contrast-small: var(--lg-card-contrast);
+  --lg-brightness-small: var(--lg-card-brightness);
+  --lg-saturate-small: var(--lg-card-saturate);
+  --lg-curve: var(--lg-tone);
   animation:
     lg-fade-in 100ms ease-out 50ms backwards,
     lg-alert-settle 240ms 50ms backwards linear(0, 0.08 7%, 0.176 14%, 0.352 21%, 0.5 28%, 0.6 35%, 0.7 42%, 0.8 49%, 0.848 56%, 0.9 63%, 0.952 77%, 1);

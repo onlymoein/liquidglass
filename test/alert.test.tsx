@@ -217,3 +217,20 @@ test("spaces wrapped lines as iOS 27 does without changing a one-line card", () 
   // One line of each still makes the card 92 points tall above the buttons.
   expect(top + titleLine + gap + messageLine + bottom).toBe(92);
 });
+
+test("tones its card from tokens fitted to iOS 27.2, which light and dark set differently", () => {
+  render(<Alert open title="Delete?" actions={[{ label: "Cancel", role: "cancel" }]} />);
+  const part = (name: string) => document.querySelector(`style[data-liquidglass="${name}"]`)!.textContent!;
+  const card = part("alert").match(/\.lg-alert-card\s*\{([^}]*)\}/)![1]!;
+  // The card's tone is its own whatever its height, and in dark mode it's the CSS filters rather than regular glass's curve.
+  for (const name of ["contrast", "brightness", "saturate"]) {
+    expect(card).toContain(`--lg-${name}: var(--lg-card-${name});`);
+    expect(card).toContain(`--lg-${name}-small: var(--lg-card-${name});`);
+  }
+  expect(card).toContain("--lg-curve: var(--lg-tone);");
+  // Light, then dark by the theme attribute, then dark by the system setting.
+  const values = (name: string) => [...part("base").matchAll(new RegExp(`--lg-card-${name}:\\s*([\\d.]+);`, "g"))].map((match) => Number(match[1]));
+  expect(values("contrast")).toEqual([0.315, 0.7, 0.7]);
+  expect(values("brightness")).toEqual([1.59, 0.94, 0.94]);
+  expect(values("saturate")).toEqual([2, 1.6, 1.6]);
+});
