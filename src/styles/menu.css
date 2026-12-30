@@ -259,8 +259,8 @@
 
 /* With a choice in the menu, every row and heading leaves a gutter on the left, 15 points as
    measured on iOS 27, and a choice's checkmark sits in it, chosen or not. */
-.lg-menu-card[data-gutter] .lg-menu-item,
-.lg-menu-card[data-gutter] .lg-menu-heading {
+[data-gutter] > .lg-menu-content > .lg-menu-item,
+[data-gutter] > .lg-menu-content > .lg-menu-heading {
   padding-left: 35px;
 }
 

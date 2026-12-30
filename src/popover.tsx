@@ -17,6 +17,8 @@ export interface PopoverProps {
   children: ReactNode;
   /** Names the popover for assistive technology, and the trigger too when it has no `label`. */
   "aria-label": string;
+  /** The id of an element in the popover that describes it, read out after its name. */
+  "aria-describedby"?: string;
   /** The trigger's icon. */
   icon?: ReactNode;
   /** Turns the trigger into a pill with this label. */
@@ -69,6 +71,7 @@ const focusable = 'a[href], button:not(:disabled), input:not(:disabled), select:
 export function Popover({
   children,
   "aria-label": name,
+  "aria-describedby": describedBy,
   icon,
   label,
   trigger,
@@ -275,6 +278,7 @@ export function Popover({
           role="dialog"
           tabIndex={-1}
           aria-label={name}
+          aria-describedby={describedBy}
           className="lg-popover-card"
           data-phase={phase}
           data-arrow={arrow ? "" : undefined}

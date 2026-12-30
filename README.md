@@ -192,7 +192,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 Every control can be **controlled** (`value` / `checked` / `open` with `onValueChange` / `onCheckedChange` / `onOpenChange`) or **uncontrolled** (`defaultValue` / `defaultChecked` / `defaultOpen`).
 
 <details>
-<summary><b>Web components in detail</b>: Toolbar, NavigationBar, SidebarScrollEdge, Menu, PopoverSlider, ConfirmationDialog, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
+<summary><b>Web components in detail</b>: Toolbar, NavigationBar, Sidebar, ScrollEdge, Menu, Popover, ConfirmationDialog, Slider, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, TabBarSearch, GlassGroup</summary>
 
 #### Toolbar
 
@@ -308,28 +308,7 @@ import { Popover, Slider } from "@onlymoein/liquidglass";
 
 A popover is a card of glass with an arrow, which grows out of its trigger and holds anything: text, controls, a small form. It's the iOS popover, not a menu, so what's in it is yours, and it isn't modal. Escape, a press outside, or moving focus out of it closes it. Escape returns focus to the trigger; a press outside or tabbing away leaves focus where it went. It opens in the top layer like `Menu`, so nothing can clip it.
 
-It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`,Slider
-
-```tsx
-import { Slider } from "@onlymoein/liquidglass";
-
-<Slider
-  aria-label="Volume"
-  min={0}
-  max={10}
-  step={1}
-  ticks
-  minimumIcon={<SpeakerLow />}
-  maximumIcon={<SpeakerHigh />}
-  value={volume}
-  onValueChange={setVolume}
-/>
-```
-
-- `ticks` puts a mark at every `step`, as SwiftUI's stepped slider does, white over the fill and dark over the rest. It draws none if that would be more than 50, which would run together; pass a list instead, such as `ticks={[0, 25, 50, 75, 100]}`, to mark only those values.
-- `minimumIcon` and `maximumIcon` sit either side of the track in secondary ink, like UISlider's minimum and maximum value images. They are decoration and hidden from screen readers, so label the slider itself with `aria-label`.
-
-#### Sheet and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. It's UIKit's arrow as measured on iOS 27.2: 33 points wide, rising 12.6 with its rounded tip touching the trigger, and the card stands 10 points from the window. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
+It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`, and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. It's UIKit's arrow as measured on iOS 27.2: 33 points wide, rising 12.6 with its rounded tip touching the trigger, and the card stands 10 points from the window. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
 
 With a `label` the trigger is a pill; without one, a round button with your `icon`, and `aria-label` names both it and the popover. `trigger` passes anything else to the button. Opened from the keyboard, focus starts on the first control in the popover; opened with a pointer it stays on the card, so nothing comes up ringed.
 
@@ -355,6 +334,27 @@ import { ConfirmationDialog } from "@onlymoein/liquidglass";
 The dialog SwiftUI's `.confirmationDialog` shows on an iPhone: a `Popover` with its arrow on the trigger, holding a title, a message and a stack of pill actions. It takes the popover's `label`, `icon`, `side`, `align`, `arrow`, `trigger`, `open`, `defaultOpen` and `onOpenChange`. Choosing an action runs its `onSelect` and closes the dialog. As on iOS, a `cancel` action isn't drawn: Escape, a press outside or the trigger closes the dialog, and that runs the cancel action's `onSelect`. A `destructive` action is red. `aria-label` names the dialog, and falls back to the title, then the trigger's label.
 
 It is 240.33 points wide with 207-point pills (48 tall, 24 radius, 8 apart) 16.67 in from each edge, a 17-point semibold title over a 15-point message, as measured on iOS 27.2. Beyond that it takes everything from the popover, including its `--lg-popover-*` variables, and `--lg-confirm-action` and `--lg-confirm-message` set the pill and message colours.
+
+#### Slider
+
+```tsx
+import { Slider } from "@onlymoein/liquidglass";
+
+<Slider
+  aria-label="Volume"
+  min={0}
+  max={10}
+  step={1}
+  ticks
+  minimumIcon={<SpeakerLow />}
+  maximumIcon={<SpeakerHigh />}
+  value={volume}
+  onValueChange={setVolume}
+/>
+```
+
+- `ticks` puts a mark at every `step`, as SwiftUI's stepped slider does, white over the fill and dark over the rest. It draws none if that would be more than 50, which would run together; pass a list instead, such as `ticks={[0, 25, 50, 75, 100]}`, to mark only those values.
+- `minimumIcon` and `maximumIcon` sit either side of the track in secondary ink, like UISlider's minimum and maximum value images. They are decoration and hidden from screen readers, so label the slider itself with `aria-label`.
 
 #### Sheet, Alert and ActionSheet
 

@@ -1,7 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, type JSX, type ReactNode } from "react";
 
+import { checkmark } from "./internal/checkmark";
 import { cx } from "./internal/cx";
 import { safeHref } from "./internal/href";
+import { upwardOrder } from "./internal/menu-order";
 import { fitLens, rimAt } from "./internal/refraction";
 import { createSpring } from "./internal/spring";
 import type { MenuEntry, MenuItem } from "./menu";
@@ -20,12 +22,6 @@ export function entryAt(entries: MenuEntry[], path: number[]): MenuEntry | undef
   return found;
 }
 
-const checkmark = (
-  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" aria-hidden>
-    <path d="m2.75 7.25 2.75 2.75 5.75-6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 // iOS draws a submenu's row with a chevron after it, and turns it to point down on the card
 // that row opens into.
 const more = (
@@ -34,9 +30,21 @@ const more = (
   </svg>
 );
 
-/** What a menu or a submenu holds, as rows. `opened` names the submenus open now, by path. */
-export function renderEntries(entries: MenuEntry[], base: number[], opened: readonly string[]): ReactNode[] {
-  return entries.map((entry, index) => {
+/** Whether a list has a choice in it. Every row then leaves room for its checkmark, so the labels line up. */
+export const hasChoice = (entries: MenuEntry[]): boolean =>
+  entries.some((entry) => isItem(entry) && !Array.isArray(entry.items) && entry.checked !== undefined);
+
+/**
+ * What a menu or a submenu holds, as rows. `opened` names the submenus open now, by path.
+ * `upward` lists them from the bottom, as a menu that opens upward does.
+ */
+export function renderEntries(entries: MenuEntry[], base: number[], opened: readonly string[], upward = false): ReactNode[] {
+  // Each entry keeps its place in what was passed, which is what choosing one looks up.
+  const placed = entries.map((entry, index) => ({ entry, index }));
+  const listed = upward
+    ? upwardOrder(placed, ({ entry }) => (entry === "separator" ? "separator" : "heading" in entry ? "heading" : "row"))
+    : placed;
+  return listed.map(({ entry, index }) => {
     if (entry === "separator") return <div key={index} role="separator" className="lg-menu-separator" />;
     if ("heading" in entry) {
       return (
@@ -305,6 +313,7 @@ export function Submenu({ item, path, open, keyboard, opened, onGone }: SubmenuP
       className="lg-menu-sub"
       data-sub={path.join(".")}
       data-leaving={open ? undefined : ""}
+      data-gutter={hasChoice(item.items ?? []) ? "" : undefined}
     >
       <span ref={surfaceRef} className="lg-glass lg-menu-surface" data-size-fixed aria-hidden />
       <div ref={contentRef} role="none" className="lg-menu-content">

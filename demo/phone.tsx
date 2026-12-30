@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { ActionSheet, Alert, Button, ColorWellDatePicker, Menu, NavigationBar, Picker, PickerGroupPopoverScrollEdge, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarSearch, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
+import { ActionSheet, Alert, Button, ColorWell, DatePicker, Menu, NavigationBar, Picker, PickerGroup, Popover, ScrollEdge, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarAccessory, TabBarSearch, ToolbarGroup } from "../dist/index.js";
 import { icons, stroke } from "./shared";
 
 interface Swatch {
@@ -182,8 +182,8 @@ export function Phone() {
       </div>
 
       <div className="phone-tabs" style={tint ? ({ "--lg-tab-accent": tint } as CSSProperties) : undefined}>
-        <div className="phone-dock" data-small={small ? "" : undefined}>TabBarSearch
-          <TabBarAccessory aria-labeltabsLabel="Last opened swatch" placement={small ? "inline" : "above"}>
+        <div className="phone-dock" data-small={small ? "" : undefined} data-searching={searching ? "" : undefined}>
+          <TabBarAccessory aria-label="Last opened swatch" placement={small ? "inline" : "above"}>
             <button type="button" className="accessory-open" aria-label={`Open ${recent.name}`} onClick={() => show(recent)}>
               <span className="accessory-art" style={{ backgroundImage: `linear-gradient(145deg, ${recent.from}, ${recent.to})` }} />
               <span className="accessory-title">
@@ -198,23 +198,23 @@ export function Phone() {
               onClick={() => setPalette((all) => (recentSaved ? all.filter((name) => name !== recent.name) : [...all, recent.name]))}
             />
           </TabBarAccessory>
-          <TabBar
-            aria-label="Sections"
+          <TabBarSearch
+            tabsLabel="Sections"
             value={tab}
             onValueChange={go}
             minimized={small}
             onExpand={() => setSmall(false)}
-            items          searching={searching}
-                        onSearchingChange={(next) => {
-            setSearching(next);
-            setPushed(false);
-            top();
-          }}
-          query={query}
-          onQueryChange={setQuery}
-          placeholder="Try “plum”"
-          searchLabel="Search swatches"
-          items={[
+            searching={searching}
+            onSearchingChange={(next) => {
+              setSearching(next);
+              setPushed(false);
+              top();
+            }}
+            query={query}
+            onQueryChange={setQuery}
+            placeholder="Try “plum”"
+            searchLabel="Search swatches"
+            items={[
               { value: "swatches", label: "Swatches", icon: stroke(icons.swatch, 2) },
               { value: "settings", label: "Settings", icon: stroke(icons.gear, 2), badge: palette.length },
             ]}

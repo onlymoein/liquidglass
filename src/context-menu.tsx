@@ -189,7 +189,12 @@ export function ContextMenu({ items, open: openProp, defaultOpen = false, onOpen
             <div ref={liftRef} className="lg-context-lift" aria-hidden>
               {children}
             </div>
-            <div ref={cardRef} role="menu" className="lg-glass lg-context-card">
+            <div
+              ref={cardRef}
+              role="menu"
+              className="lg-glass lg-context-card"
+              data-gutter={items.some((item) => item !== "separator" && !("heading" in item) && item.checked !== undefined) ? "" : undefined}
+            >
               <div className="lg-menu-content">
                 {items.map((item, index) => {
                   if (item === "separator") return <div key={index} role="separator" className="lg-menu-separator" />;

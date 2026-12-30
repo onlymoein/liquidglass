@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ActionSheet, Alert, Button, ColorWellConfirmationDialog, ContextMenu, EditMenuDatePicker, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroupPopover, Progress, ScrollEdge, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessoryTabBarSearch, Toolbar, ToolbarGroup,
+  ActionSheet, Alert, Button, ColorWell, ConfirmationDialog, ContextMenu, DatePicker, EditMenu, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroup, Popover, Progress, ScrollEdge, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessory, TabBarSearch, Toolbar, ToolbarGroup,
 } from "../dist/index.js";
 import { icons, stroke, useCopied } from "./shared";
 

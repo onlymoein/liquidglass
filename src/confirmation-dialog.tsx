@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import { useId, type JSX, type ReactNode } from "react";
 
 import type { AlertAction } from "./alert";
 import { useControllable } from "./internal/controllable";
@@ -40,6 +40,7 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps): JSX.Element {
   useStyles(["confirmation-dialog", confirmationDialogCss]);
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
+  const messageId = useId();
   const cancel = actions.find((action) => action.role === "cancel");
   const shown = actions.filter((action) => action.role !== "cancel");
   const name = ariaLabel ?? (typeof title === "string" ? title : undefined) ?? (typeof label === "string" ? label : undefined) ?? "Options";
@@ -49,18 +50,19 @@ export function ConfirmationDialog({
       {...rest}
       label={label}
       aria-label={name}
+      aria-describedby={message == null ? undefined : messageId}
       className={cx("lg-confirm", className)}
       open={open}
       onOpenChange={(next) => {
         // Closing without choosing is what cancel is for.
-        if (!next && open) cancel?.onSelect?.();
+        if (!next && open) cancel?.onSelect?.([]);
         setOpen(next);
       }}
     >
       {title == null && message == null ? null : (
         <div className="lg-confirm-text">
           {title == null ? null : <h2 className="lg-confirm-title">{title}</h2>}
-          {message == null ? null : <p className="lg-confirm-message">{message}</p>}
+          {message == null ? null : <p id={messageId} className="lg-confirm-message">{message}</p>}
         </div>
       )}
       <div className="lg-confirm-actions">
@@ -71,7 +73,7 @@ export function ConfirmationDialog({
             className="lg-confirm-action"
             data-destructive={action.role === "destructive" ? "" : undefined}
             onClick={() => {
-              action.onSelect?.();
+              action.onSelect?.([]);
               setOpen(false);
             }}
           >

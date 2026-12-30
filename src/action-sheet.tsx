@@ -44,7 +44,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
   // Cancel is the last pill, wherever the list has it.
   const ordered = cancel ? [...actions.filter((action) => action !== cancel), cancel] : actions;
   const dismiss = () => {
-    cancel?.onSelect?.();
+    cancel?.onSelect?.([]);
     setOpen(false);
   };
   const { phase, finished } = useModal(dialogRef, open, dismiss);
@@ -86,7 +86,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
       data-destructive={action.role === "destructive" ? "" : undefined}
       data-cancel={action === cancel ? "" : undefined}
       onClick={() => {
-        action.onSelect?.();
+        action.onSelect?.([]);
         setOpen(false);
       }}
     >

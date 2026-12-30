@@ -140,7 +140,7 @@ test("a bottom toolbar takes iOS 27's measured sizes", () => {
   expect(rule(`${bottom} > *`)).toContain("pointer-events: auto;");
   expect(rule(`${bottom} .lg-toolbar-group`)).toMatch(/gap: 4px;[\s\S]*height: 48px;[\s\S]*border-radius: 24px;/);
   expect(rule(`${bottom} .lg-toolbar-group > .lg-button[data-icon="only"]`)).toMatch(/min-width: 50px;[\s\S]*padding: 0 12px;/);
-  expect(rule(`${bottom} .lg-toolbar-group > .lg-button[data-icon="only"]:only-child`)).toContain("width: 48px;");
+  expect(rule(`${bottom} .lg-toolbar-group > .lg-button[data-icon="only"]:only-of-type`)).toContain("width: 48px;");
   // Pieces of glass sit 12 points apart, at the top as at the bottom.
   expect(rule(".lg-toolbar")).toContain("gap: 12px;");
 });

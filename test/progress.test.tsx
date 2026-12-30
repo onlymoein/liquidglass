@@ -64,8 +64,8 @@ test("draws iOS's capsule fill, with an 8pt floor, and hides it at zero", () => 
   const css = document.querySelector('style[data-liquidglass="progress"]')!.textContent!;
   expect(css).toContain("width: max(8px, calc(var(--lg-progress) * 100%))");
   expect(css).toContain('.lg-progress[aria-valuenow="0"] .lg-progress-fill');
-  expect(css).toContain("background: var(--lg-progress-track)");
+  expect(css).toContain("background: var(--lg-progress-rail)");
   const base = document.querySelector('style[data-liquidglass="base"]')!.textContent!;
-  expect(base).toContain("--lg-progress-track: rgb(120 120 128 / 0.2)");
-  expect(base).toContain("--lg-progress-track: rgb(120 120 128 / 0.36)");
+  expect(base).toContain("--lg-progress-rail: rgb(118 118 128 / 0.2)");
+  expect(base).toContain("--lg-progress-rail: rgb(118 118 128 / 0.36)");
 });
