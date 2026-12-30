@@ -9,6 +9,7 @@ export const ORDER: readonly string[] = [
   "tab-bar",
   "tab-bar-accessory",
   "input",
+  "tab-bar-search",
   "thumb",
   "switch",
   "slider",

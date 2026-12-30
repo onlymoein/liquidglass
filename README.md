@@ -169,6 +169,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `Menu` | A menu that grows out of its button | ✓ | ✓ |
 | `TabBar` | Tabs with a lens that follows the finger | ✓ | ✓ |
 | `TabBarAccessory` | The capsule over the tab bar that holds a mini player or similar, and goes inline beside a minimised bar | ✓ | |
+| `TabBarSearch` | A tab bar with a search circle beside it, which grows into the search field while the tabs fold into one icon | ✓ | |
 | `Toolbar`, `ToolbarGroup` | A bar of actions that frosts as content scrolls under it | ✓ | |
 | `NavigationBar` | A screen's top bar: back button, actions, a large title that slides into the bar | ✓ | |
 | `Sidebar` | A panel of glass for an app's destinations, with rows that fill when chosen and sections that fold away | ✓ | |
@@ -336,6 +337,22 @@ import { Button, TabBar, TabBarAccessory } from "@onlymoein/liquidglass";
 ```
 
 The tab bar's bottom accessory, as in SwiftUI's `tabViewBottomAccessory`: a capsule of glass, 48 points tall, for a mini player or any row that goes with the tabs. It draws the capsule and lays its content out in a row; the buttons in it are yours. `placement="above"` is the capsule over the bar, `"inline"` the 39-point one beside the bar once `minimized` has shrunk it, and switching between them eases its height and corners. Moving it, over the bar or into the row beside it, is up to your layout: the phone demo places it with absolute positioning against a wrapper around the bar. The 48 and 39 point heights are set by eye, not measured on an iOS 27 simulator.
+
+#### TabBarSearch
+
+```tsx
+<TabBarSearch
+  items={[{ value: "songs", label: "Songs", icon: <NoteIcon /> }, { value: "radio", label: "Radio", icon: <RadioIcon /> }]}
+  value={tab}
+  onValueChange={setTab}
+  searching={searching}
+  onSearchingChange={setSearching}
+  query={query}
+  onQueryChange={setQuery}
+/>
+```
+
+The iOS tab bar with a search tab. Tapping the circle grows it into the search field and folds the tabs into the icon of the tab you came from, which stays selected. Tapping that icon, or pressing Escape, closes the search and empties the field. `minimized` and `onExpand` fold the tabs on scroll as for `TabBar`, and the circle stays. It fills the width it's given, so put it in a box as wide as the screen. Give the tabs icons.
 
 #### GlassGroup
 

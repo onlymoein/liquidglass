@@ -22,4 +22,5 @@ export { Stepper, type StepperProps } from "./stepper";
 export { Switch, type SwitchProps } from "./switch";
 export { TabBar, type TabBarItem, type TabBarProps } from "./tab-bar";
 export { TabBarAccessory, type TabBarAccessoryProps } from "./tab-bar-accessory";
+export { TabBarSearch, type TabBarSearchProps } from "./tab-bar-search";
 export { Toolbar, ToolbarGroup, type ToolbarGroupProps, type ToolbarProps } from "./toolbar";

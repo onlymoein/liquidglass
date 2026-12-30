@@ -57,6 +57,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `Sidebar` | A glass panel of destinations: rows that fill when chosen, sections that fold away, slides out when `open` is false | `items` (rows and `{heading, items, collapsible}` sections), `value`/`defaultValue`/`onValueChange`, `open`, `header`, `footer`, `link` |
 | `TabBar` | Tabs with a lens that follows the finger | `items: { value, label, icon?, href? }[]`, `value`, `onValueChange`, `minimized`, `onExpand`, `link` (e.g. Next.js `Link`) |
 | `TabBarAccessory` | A capsule of glass over the tab bar for a mini player or similar; `inline` beside a minimised bar | `aria-label`, `children` (your row), `placement: "above" \| "inline"` (position it yourself) |
+| `TabBarSearch` | `TabBar` plus a search circle that grows into a search field while the tabs fold into one icon | `items` (with icons), `value`, `onValueChange`, `searching`, `onSearchingChange`, `query`, `onQueryChange`, `onSearch`, `minimized`, `onExpand`, `searchLabel`, `placeholder`, `tabsLabel`. Fills its parent's width |
 | `Switch` | On/off | `checked`, `defaultChecked`, `onCheckedChange` |
 | `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step` |
 | `Stepper` | Minus/plus buttons | `value`, `onValueChange`, `min`, `max`, `step` |

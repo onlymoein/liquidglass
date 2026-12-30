@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ActionSheet, Alert, Button, ColorWell, ContextMenu, EditMenu, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroupPopover, Progress, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessory, Toolbar, ToolbarGroup,
+  ActionSheet, Alert, Button, ColorWell, ContextMenu, EditMenu, Glass, Input, Menu, NavigationBar, PageControl, Picker, PickerGroupPopover, Progress, SearchField, SegmentedControl, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, TabBar, TabBarAccessoryTabBarSearch, Toolbar, ToolbarGroup,
 } from "../dist/index.js";
 import { icons, stroke, useCopied } from "./shared";
 
@@ -342,6 +342,27 @@ function SidebarDemo() {
   );
 }
 
+function SearchTab() {
+  const [searching, setSearching] = useState(false);
+  return (
+    <div className="stack center wide">
+      <div className="tabs-demo">
+        <TabBarSearch
+          tabsLabel="Example tabs"
+          defaultValue="swatches"
+          searching={searching}
+          onSearchingChange={setSearching}
+          placeholder="Search swatches"
+          items={[
+            { value: "swatches", label: "Swatches", icon: stroke(icons.swatch, 2) },
+            { value: "settings", label: "Settings", icon: stroke(icons.gear, 2) },
+          ]}
+        />
+      </div>
+    </div>
+  );
+}
+
 function Bar() {
   const [edge, setEdge] = useState("uniform");
   return (
@@ -589,6 +610,25 @@ const TILES: Tile[] = [
   <Button aria-label="Pause" size="small" icon={<PauseIcon />} />
 </TabBarAccessory>
 <TabBar minimized={minimized} onExpand={() => setMinimized(false)} items={items} />`,
+  },
+  {
+    title: "TabBarSearch",
+    how: "Tap the circle: it grows into the search field and the tabs fold into the icon you came from. Tap that icon, or press Escape, to go back.",
+    demo: <SearchTab />,
+    wide: true,
+    code: `<TabBarSearch
+  tabsLabel="Sections"
+  value={tab}
+  onValueChange={setTab}
+  searching={searching}
+  onSearchingChange={setSearching}
+  query={query}
+  onQueryChange={setQuery}
+  items={[
+    { value: "swatches", label: "Swatches", icon: <SwatchIcon /> },
+    { value: "settings", label: "Settings", icon: <GearIcon /> },
+  ]}
+/>`,
   },
   {
     title: "Toolbar",
