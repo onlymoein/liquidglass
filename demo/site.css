@@ -605,6 +605,11 @@ h3 {
   display: inline-block;
 }
 
+/* As wide as the phone leaves it, for the search field and for the accessory between the tabs and the search circle. */
+.phone-dock {
+  width: 100%;
+}
+
 .accessory-demo > .lg-tab-accessory,
 .phone-dock > .lg-tab-accessory {
   position: absolute;
@@ -622,6 +627,20 @@ h3 {
 .phone-dock[data-small] > .lg-tab-accessory {
   bottom: 0;
   left: 57px;
+}
+
+.phone-dock[data-small] > .lg-tab-accessory {
+  right: 70px;
+}
+
+.phone-dock[data-small] > .lg-tab-search {
+  justify-content: space-between;
+}
+
+/* The search field takes the accessory's place, as the keyboard does on a phone. */
+.phone-dock[data-searching] > .lg-tab-accessory {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .accessory-demo {
