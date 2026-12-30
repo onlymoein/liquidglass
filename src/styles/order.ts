@@ -27,6 +27,7 @@ export const ORDER: readonly string[] = [
   "alert",
   "action-sheet",
   "context-menu",
+  "edit-menu",
   "sheet",
   "popup",
   "access",
