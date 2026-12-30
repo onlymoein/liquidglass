@@ -52,7 +52,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | --- | --- | --- |
 | `Glass` | A plain piece of glass to put anything on | any `div` props |
 | `Button` | Glass or filled button | `variant: "glass" \| "filled"`, `size: "small" \| "regular" \| "large"` (30/36.33/52.33 pt with a label, 25/30.67/46.67 with only an icon), `shape: "capsule" \| "circle"`, `icon`, `tint` (any CSS colour), `destructive` |
-| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under | `edge: "uniform" \| "soft" \| "none"`. Buttons in one `ToolbarGroup` share one piece of glass |
+| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under, or floats at the bottom (Mail, Notes) | `edge: "uniform" \| "soft" \| "none"` (top only), `placement: "top" \| "bottom"`. Buttons in one `ToolbarGroup` share one piece of glass |
 | `NavigationBar` | A screen's top bar: back button, actions, large title that slides into the bar | `title` (required), `subtitle`, `onBack`, `backLabel`, `leading`, `trailing`, `large` (default true), `level` |
 | `Sidebar` | A glass panel of destinations: rows that fill when chosen, sections that fold away, slides out when `open` is false | `items` (rows and `{heading, items, collapsible}` sections), `value`/`defaultValue`/`onValueChange`, `open`, `header`, `footer`, `link`ScrollEdge` | The frosted band that fades in under a tab bar or bottom toolbar floating over scrolling content | `side: "top" \| "bottom"` (default bottom), `edge: "uniform" \| "soft"`, `size` (px, default 100). Decoration: hidden from screen readers |
 | `TabBar` | Tabs with a lens that follows the finger | `items: { value, label, icon?, href?, badge? }[]`, `value`, `onValueChange`, `minimized`, `onExpand`, `link` (e.g. Next.js `Link`) |
@@ -118,7 +118,8 @@ their rows); write `items` in reading order and leave the reversing to the Menu.
 Placement rules that matter:
 
 - `Toolbar` and `NavigationBar` go **first inside the element that scrolls**; they stick to its
-  top. Don't wrap them in `position: fixed`.
+  top. A `Toolbar` with `placement="bottom"` goes **last** and sticks to its bottom. Don't wrap
+  them in `position: fixed`.
 - `ScrollEdge` goes **last inside the element that scrolls** (first, with `side="top"`); the bar
   it sits behind floats over that element, outside it.
 - `Menu`, `Popover`, `Sheet`, `Alert`, `ActionSheetContextMenuContextMenu` and `EditMenuDatePicker`'s calendar open in the top layer, so clipping and
@@ -177,7 +178,7 @@ Placement rules that matter:
 | Glass is invisible or plain grey | Nothing colourful behind it, an ancestor with `filter`/`opacity`/`mask`/`backdrop-filter` is the backdrop root, or it's nested in other glass |
 | Edge doesn't bend | Safari or Firefox (expected); in Chromium, a CSP blocking `blob:` images, or `--lg-refraction: 0` |
 | Lens doesn't match a new `--lg-*` value | Those are read at measure time; resize or remount the glass |
-| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element |
+| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element (a bottom one must be the last, and never frosts) |
 | ScrollEdge never shows | It isn't inside the scrolling element, or nothing is left to scroll beneath it |
 | A drag inside a `Sheet` moves the sheet | Mark the element `data-lg-no-sheet-drag` |
 | Styles missing in a test or SSR snapshot | Styles are inserted on first client render; import `@onlymoein/liquidglass/styles.css` |

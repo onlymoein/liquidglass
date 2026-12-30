@@ -67,6 +67,49 @@
   height: 26px;
 }
 
+/* A bottom toolbar floats over the end of what scrolls, as in Mail and Notes. Measured on
+   iOS 27.2 (iPhone 17): its glass is 48 points tall, 28 in from the sides and the bottom of the
+   screen, and 12 apart; a lone icon is a 48-point circle; icons in a group take at least 50 points,
+   4 apart. Nothing under it is frosted, and touches between its pieces of glass reach the content. */
+.lg-toolbar[data-placement="bottom"] {
+  top: auto;
+  bottom: 0;
+  padding: 0 28px 28px;
+  pointer-events: none;
+}
+
+.lg-toolbar[data-placement="bottom"] > * {
+  pointer-events: auto;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group {
+  gap: 4px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 24px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button:only-child {
+  padding: 0 16px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button[data-icon="only"] {
+  width: auto;
+  min-width: 50px;
+  padding: 0 12px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button[data-icon="only"]:only-child {
+  width: 48px;
+  min-width: 0;
+  padding: 0;
+}
+
 /* Buttons in a group share its glass instead of each having their own. */
 .lg-toolbar-group > .lg-button:not([data-variant="filled"])::before {
   display: none;

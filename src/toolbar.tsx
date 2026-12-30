@@ -21,6 +21,12 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
    * across the whole bar, as on iOS 27; `soft` only blurs it, as on iOS 26.
    */
   edge?: "uniform" | "soft" | "none";
+  /**
+   * Where the bar sits. `top` sticks to the top of what scrolls. `bottom` floats over its
+   * bottom edge, as Mail's and Notes' toolbars do: put it last inside what scrolls. iOS 27
+   * frosts nothing under a bottom toolbar, so `edge` only applies at the top.
+   */
+  placement?: "top" | "bottom";
 }
 
 export type ToolbarGroupProps = HTMLAttributes<HTMLDivElement>;
@@ -33,18 +39,20 @@ const moves: Record<string, (index: number, count: number) => number> = {
   End: (_, count) => count - 1,
 };
 
-/** A bar of actions that stays at the top of what scrolls beneath it. Put its buttons in `ToolbarGroup`s. */
+/** A bar of actions that stays at the top, or the bottom, of what scrolls beneath it. Put its buttons in `ToolbarGroup`s. */
 export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   ToolbarProps
->(function Toolbar({ edge = "uniform", className, onKeyDown, ...props }, forwardedRef) {
+>(function Toolbar({ edge = "uniform", placement = "top", className, onKeyDown, ...props }, forwardedRef) {
   useStyles(["toolbar", toolbarCss]);
   const ref = useRef<HTMLDivElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!);
+  const bottom = placement === "bottom";
+  const band = bottom || edge === "none" ? undefined : edge;
 
   useEffect(() => {
     const bar = ref.current;
-    if (!bar || edge === "none") return;
+    if (!bar || !band) return;
     const box = scroller(bar);
     const target = box ?? window;
     const update = () => bar.toggleAttribute("data-scrolled", (box ? box.scrollTop : window.scrollY) > 0);
@@ -54,7 +62,7 @@ export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTM
       target.removeEventListener("scroll", update);
       bar.removeAttribute("data-scrolled");
     };
-  }, [edge]);
+  }, [band]);
 
   // Arrow keys move between the bar's items; Tab leaves the bar as usual.
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -74,7 +82,8 @@ export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTM
       ref={ref}
       role="toolbar"
       className={cx("lg-toolbar", className)}
-      data-edge={edge === "none" ? undefined : edge}
+      data-edge={band}
+      data-placement={bottom ? "bottom" : undefined}
       onKeyDown={move}
       {...props}
     />
