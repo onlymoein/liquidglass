@@ -174,7 +174,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `NavigationBar` | A screen's top bar: back button, actions, a large title that slides into the bar | ✓ | |
 | `Sidebar` | A panel of glass for an app's destinations, with rows that fill when chosen and sections that fold away | ✓ | |
 | `ScrollEdge` | The frosted band that fades in under a bar floating over scrolling content | ✓ | |
-| `Input`, `SearchField` | Text fields set in glass | ✓ | |
+| `Input`, `SearchField` | Text fields set in glass, in iOS's 44pt size or the 48pt one of the bottom toolbar | ✓ | |
 | `ContextMenu` | A menu that opens when you hold something down or right-click it | ✓ | |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds whatever you put in it | ✓ | |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection, paged when it doesn't fit | ✓ | |

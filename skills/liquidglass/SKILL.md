@@ -62,7 +62,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step`, `ticks` (`true` for a mark at each step, or a list of values), `minimumIcon`, `maximumIcon` |
 | `Stepper` | Minus/plus buttons | `value`, `onValueChange`, `min`, `max`, `step` |
 | `SegmentedControl` | One of a few choices | `items: { value, label, disabled? }[]`, `value`, `onValueChange` |
-| `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"` |
+| `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"`, `placement: "inline" \| "toolbar"` (toolbar is the 48pt field of the bottom toolbar) |
 | `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items` (an item's own `items` make it a submenu), `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds anything; not modal | `aria-label` (required), `children`, `label` (pill trigger), `icon`, `side: "auto" \| "bottom" \| "top"`, `align: "start" \| "center" \| "end"`, `arrow` (default true), `open`, `defaultOpen`, `onOpenChange`, `trigger` (props for the trigger `Button`) |

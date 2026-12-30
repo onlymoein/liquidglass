@@ -23,12 +23,15 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** `glass` floats over content, and is what iOS 27 draws everywhere, under a large title too; `fill` is
    * the plain grey field iOS 18 and earlier put under a large title. */
   variant?: "glass" | "fill";
+  /** `inline` is the 44-point field iOS draws under a title or in a search bar; `toolbar` is the 48-point
+   * one it floats in the bottom toolbar, which fills the width it's given. */
+  placement?: "inline" | "toolbar";
 }
 
 export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>> = /* @__PURE__ */ forwardRef<
   HTMLInputElement,
   InputProps
->(function Input({ value: valueProp, defaultValue = "", onValueChange, icon, variant = "glass", className, style, ...props }, forwardedRef) {
+>(function Input({ value: valueProp, defaultValue = "", onValueChange, icon, variant = "glass", placement = "inline", className, style, ...props }, forwardedRef) {
   useStyles(["input", inputCss]);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,6 +44,7 @@ export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInp
       ref={rootRef}
       className={cx("lg-glass lg-input", className)}
       data-variant={variant === "glass" ? undefined : variant}
+      data-placement={placement === "inline" ? undefined : placement}
       style={style}
       onPointerDown={(event) => {
         if (event.target !== inputRef.current) inputRef.current?.focus();
