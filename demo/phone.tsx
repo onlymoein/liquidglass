@@ -157,7 +157,7 @@ export function Phone() {
                       <p className="popover-text">Scales every swatch from washed out to vivid. It only changes how they're shown.</p>
                     </Popover>
                   </div>
-                  <Slider aria-label="Saturation" value={weight} min={0} max={100} onValueChange={setWeight} />
+                  <Slider aria-label="Saturation" value={weight} min={0} max={100} step={10} ticks minimumIcon={stroke(icons.drop, 1.4)} maximumIcon={stroke(icons.drop, 2.8)} onValueChange={setWeight} />
                 </div>
               </div>
               <div className="group">

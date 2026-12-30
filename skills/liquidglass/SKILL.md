@@ -59,7 +59,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `TabBarAccessory` | A capsule of glass over the tab bar for a mini player or similar; `inline` beside a minimised bar | `aria-label`, `children` (your row), `placement: "above" \| "inline"` (position it yourself) |
 | `TabBarSearch` | `TabBar` plus a search circle that grows into a search field while the tabs fold into one icon | `items` (with icons), `value`, `onValueChange`, `searching`, `onSearchingChange`, `query`, `onQueryChange`, `onSearch`, `minimized`, `onExpand`, `searchLabel`, `placeholder`, `tabsLabel`. Fills its parent's width |
 | `Switch` | On/off | `checked`, `defaultChecked`, `onCheckedChange` |
-| `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step` |
+| `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step`, `ticks` (`true` for a mark at each step, or a list of values), `minimumIcon`, `maximumIcon` |
 | `Stepper` | Minus/plus buttons | `value`, `onValueChange`, `min`, `max`, `step` |
 | `SegmentedControl` | One of a few choices | `items: { value, label, disabled? }[]`, `value`, `onValueChange` |
 | `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"` |

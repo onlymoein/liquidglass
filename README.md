@@ -189,7 +189,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 Every control can be **controlled** (`value` / `checked` / `open` with `onValueChange` / `onCheckedChange` / `onOpenChange`) or **uncontrolled** (`defaultValue` / `defaultChecked` / `defaultOpen`).
 
 <details>
-<summary><b>Web components in detail</b>: Toolbar, NavigationBar, Sidebar, Menu, Popover, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
+<summary><b>Web components in detail</b>: Toolbar, NavigationBar, Sidebar, Menu, PopoverSlider, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
 
 #### Toolbar
 
@@ -284,7 +284,28 @@ import { Popover, Slider } from "@onlymoein/liquidglass";
 
 A popover is a card of glass with an arrow, which grows out of its trigger and holds anything: text, controls, a small form. It's the iOS popover, not a menu, so what's in it is yours, and it isn't modal. Escape, a press outside, or moving focus out of it closes it. Escape returns focus to the trigger; a press outside or tabbing away leaves focus where it went. It opens in the top layer like `Menu`, so nothing can clip it.
 
-It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`, and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
+It opens below the trigger, or above when there isn't room (`side` is `"auto"`, `"bottom"` or `"top"`,Slider
+
+```tsx
+import { Slider } from "@onlymoein/liquidglass";
+
+<Slider
+  aria-label="Volume"
+  min={0}
+  max={10}
+  step={1}
+  ticks
+  minimumIcon={<SpeakerLow />}
+  maximumIcon={<SpeakerHigh />}
+  value={volume}
+  onValueChange={setVolume}
+/>
+```
+
+- `ticks` puts a mark at every `step`, as SwiftUI's stepped slider does, white over the fill and dark over the rest. It draws none if that would be more than 50, which would run together; pass a list instead, such as `ticks={[0, 25, 50, 75, 100]}`, to mark only those values.
+- `minimumIcon` and `maximumIcon` sit either side of the track in secondary ink, like UISlider's minimum and maximum value images. They are decoration and hidden from screen readers, so label the slider itself with `aria-label`.
+
+#### Sheet and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
 
 With a `label` the trigger is a pill; without one, a round button with your `icon`, and `aria-label` names both it and the popover. `trigger` passes anything else to the button. Opened from the keyboard, focus starts on the first control in the popover; opened with a pointer it stays on the card, so nothing comes up ringed.
 
