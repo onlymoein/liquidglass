@@ -15,6 +15,7 @@ export const ORDER: readonly string[] = [
   "slider",
   "menu",
   "popover",
+  "confirmation-dialog",
   "toolbar",
   "navigation-bar",
   "sidebar",

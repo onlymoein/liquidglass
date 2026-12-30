@@ -2,6 +2,7 @@ export { ActionSheet, type ActionSheetProps } from "./action-sheet";
 export { Alert, type AlertAction, type AlertProps } from "./alert";
 export { Button, type ButtonProps } from "./button";
 export { ColorWell, type ColorWellProps } from "./color-well";
+export { ConfirmationDialog, type ConfirmationDialogProps } from "./confirmation-dialog";
 export { Glass, type GlassProps } from "./glass";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
 export { EditMenu, type EditMenuAnchor, type EditMenuItem, type EditMenuProps } from "./edit-menu";

@@ -179,6 +179,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds whatever you put in it | ✓ | |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection, paged when it doesn't fit | ✓ | |
 | `DatePicker` | A date, a time or both on capsules that open a calendar or time wheels on glass | ✓ | |
+| `ConfirmationDialog` | iOS's confirmation dialog on an iPhone: a popover with a title, a message and a stack of pill actions | ✓ | |
 | `Sheet` | A sheet that rises from the bottom and drags between heights | ✓ | |
 | `Alert` | A modal question with pill buttons, text fields and a preferred action | ✓ | |
 | `ActionSheet` | A list of choices in the alert's glass card, one pill each, with Cancel last | ✓ | |
@@ -191,7 +192,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 Every control can be **controlled** (`value` / `checked` / `open` with `onValueChange` / `onCheckedChange` / `onOpenChange`) or **uncontrolled** (`defaultValue` / `defaultChecked` / `defaultOpen`).
 
 <details>
-<summary><b>Web components in detail</b>: Toolbar, NavigationBar, SidebarScrollEdge, Menu, PopoverSlider, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
+<summary><b>Web components in detail</b>: Toolbar, NavigationBar, SidebarScrollEdge, Menu, PopoverSlider, ConfirmationDialog, Sheet, Alert, ActionSheet, TabBar, TabBarAccessory, GlassGroup</summary>
 
 #### Toolbar
 
@@ -333,6 +334,27 @@ import { Slider } from "@onlymoein/liquidglass";
 With a `label` the trigger is a pill; without one, a round button with your `icon`, and `aria-label` names both it and the popover. `trigger` passes anything else to the button. Opened from the keyboard, focus starts on the first control in the popover; opened with a pointer it stays on the card, so nothing comes up ringed.
 
 The card is as wide as its content, between 200 and 340 points. Set `--lg-popover-width`, `--lg-popover-min-width`, `--lg-popover-max-width`, `--lg-popover-padding` (16px 20px) and `--lg-popover-radius` (34px, as measured) on the popover or any parent to change that.
+
+#### ConfirmationDialog
+
+```tsx
+import { ConfirmationDialog } from "@onlymoein/liquidglass";
+
+<ConfirmationDialog
+  label="Options"
+  title="Delete this shipment?"
+  message="This can't be undone."
+  actions={[
+    { label: "Archive", onSelect: archive },
+    { label: "Delete", role: "destructive", onSelect: remove },
+    { label: "Cancel", role: "cancel" },
+  ]}
+/>
+```
+
+The dialog SwiftUI's `.confirmationDialog` shows on an iPhone: a `Popover` with its arrow on the trigger, holding a title, a message and a stack of pill actions. It takes the popover's `label`, `icon`, `side`, `align`, `arrow`, `trigger`, `open`, `defaultOpen` and `onOpenChange`. Choosing an action runs its `onSelect` and closes the dialog. As on iOS, a `cancel` action isn't drawn: Escape, a press outside or the trigger closes the dialog, and that runs the cancel action's `onSelect`. A `destructive` action is red. `aria-label` names the dialog, and falls back to the title, then the trigger's label.
+
+It is 240.33 points wide with 207-point pills (48 tall, 24 radius, 8 apart) 16.67 in from each edge, a 17-point semibold title over a 15-point message, as measured on iOS 27.2. Beyond that it takes everything from the popover, including its `--lg-popover-*` variables, and `--lg-confirm-action` and `--lg-confirm-message` set the pill and message colours.
 
 #### Sheet, Alert and ActionSheet
 
