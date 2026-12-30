@@ -74,7 +74,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum you flick or drag, the chosen one in a capsule; `PickerGroup` sets several side by side under one capsule | `aria-label` (on the wheel), `items: { value, label }[]`, `value`, `defaultValue`, `onValueChange`, `rows` (odd, 3 to 9, default 5) |
 | `ColorWell` | A round swatch that opens the colour picker (grid, spectrum, sliders, opacity) | `value` (hex: `#rrggbb` or `#rrggbbaa`), `defaultValue`, `onValueChange`, `supportsAlpha`, `title`, `swatches` |
-| `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | |
+| `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | `size: "small" \| "regular" \| "large"` (Spinner; 14, 20 or 37 points) |
 | `GlassGroup` | Glass that flows together when pieces come close | `spacing` (points) |
 
 Menu items are `{ label, icon?, onSelect?, href?, checked?, keepOpen?, destructive?, disabled? }`,
