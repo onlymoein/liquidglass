@@ -2,11 +2,12 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { EditMenu } from "../src";
+import { EDIT_GAP } from "../src/internal/edit-placement";
 
 const items = [{ label: "Cut" }, { label: "Copy" }, { label: "Paste" }];
 const anchor = { left: 150, top: 300, width: 100, height: 20 };
 
-// jsdom has no layout: the card is 44 tall, and each item 100 wide, which is what the menu measures.
+// jsdom has no layout: the card is 46 tall, and each item 100 wide, which is what the menu measures.
 const { offsetWidth, offsetHeight } = Object.getOwnPropertyDescriptors(HTMLElement.prototype);
 const innerWidth = window.innerWidth;
 const innerHeight = window.innerHeight;
@@ -16,14 +17,14 @@ beforeEach(() => {
     configurable: true,
     get(this: HTMLElement) {
       if (this.hasAttribute("data-item")) return 100;
-      if (this.classList.contains("lg-edit-more")) return 40;
+      if (this.classList.contains("lg-edit-more")) return 35;
       return this.classList.contains("lg-edit-menu") ? 200 : 0;
     },
   });
   Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
     configurable: true,
     get(this: HTMLElement) {
-      return this.classList.contains("lg-edit-menu") ? 44 : 0;
+      return this.classList.contains("lg-edit-menu") ? 46 : 0;
     },
   });
   Object.assign(window, { innerWidth: 400, innerHeight: 800 });
@@ -64,7 +65,7 @@ test("is set above the selection, centred on it", () => {
   render(<EditMenu open anchor={anchor} items={items} />);
   const card = screen.getByRole("menu");
   expect(card.style.left).toBe("100px");
-  expect(card.style.top).toBe(`${300 - 10 - 44}px`);
+  expect(card.style.top).toBe(`${300 - EDIT_GAP - 46}px`);
   expect(card.dataset.side).toBe("top");
   expect(card.hasAttribute("data-placed")).toBe(true);
 });
@@ -73,7 +74,7 @@ test("goes below the selection near the top of the window", () => {
   render(<EditMenu open anchor={{ left: 150, top: 20, width: 100, height: 20 }} items={items} />);
   const card = screen.getByRole("menu");
   expect(card.dataset.side).toBe("bottom");
-  expect(card.style.top).toBe("50px");
+  expect(card.style.top).toBe(`${20 + 20 + EDIT_GAP}px`);
 });
 
 test("a point works as an anchor, and so does anything that says where it is", () => {
@@ -92,11 +93,11 @@ test("follows its anchor as the page scrolls, and hides when it's gone", () => {
   const range = { getBoundingClientRect: () => ({ left: 150, top, width: 100, height: 20 }) };
   render(<EditMenu open anchor={range} items={items} />);
   const card = screen.getByRole("menu");
-  expect(card.style.top).toBe("246px");
+  expect(card.style.top).toBe(`${300 - EDIT_GAP - 46}px`);
 
   top = 200;
   fireEvent.scroll(window);
-  expect(card.style.top).toBe("146px");
+  expect(card.style.top).toBe(`${200 - EDIT_GAP - 46}px`);
 
   top = -500;
   fireEvent.scroll(window);
@@ -110,7 +111,7 @@ test("follows its anchor as the page scrolls, and hides when it's gone", () => {
 test("goes to a new anchor", () => {
   const { rerender } = render(<EditMenu open anchor={anchor} items={items} />);
   rerender(<EditMenu open anchor={{ left: 150, top: 500, width: 100, height: 20 }} items={items} />);
-  expect(screen.getByRole("menu").style.top).toBe(`${500 - 10 - 44}px`);
+  expect(screen.getByRole("menu").style.top).toBe(`${500 - EDIT_GAP - 46}px`);
 });
 
 test("leaves the focus, and the selection, where they were", () => {
@@ -206,7 +207,7 @@ test("items that fit have no chevrons", () => {
 });
 
 test("items that don't fit are on pages, turned with chevrons", () => {
-  // 400 wide leaves 384 for four 100-wide items: the first page has three, then a chevron.
+  // 400 wide leaves 378 for four 100-wide items and the row's padding: the first page has three, then a chevron.
   const four = [{ label: "Cut" }, { label: "Copy" }, { label: "Paste" }, { label: "Select All" }];
   render(<EditMenu open anchor={anchor} items={four} />);
   expect(screen.getAllByRole("menuitem").map((item) => item.getAttribute("aria-label") ?? item.textContent)).toEqual(["Cut", "Copy", "Paste", "More items"]);
@@ -218,7 +219,7 @@ test("the chevrons turn the page, and focus stays on a chevron", () => {
   render(<EditMenu open anchor={anchor} items={four} />);
   const names = () => screen.getAllByRole("menuitem").map((item) => item.getAttribute("aria-label") ?? item.textContent);
 
-  // Room is 284: two items and a chevron, then a chevron and two items.
+  // Room is 278: two items and a chevron, then a chevron and two items.
   expect(names()).toEqual(["Cut", "Copy", "More items"]);
   expect(screen.queryByRole("menuitem", { name: "Previous items" })).toBeNull();
 
