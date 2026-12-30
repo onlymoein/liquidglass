@@ -179,7 +179,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds whatever you put in it | ✓ | |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection, paged when it doesn't fit | ✓ | |
 | `Sheet` | A sheet that rises from the bottom and drags between heights | ✓ | |
-| `Alert` | A modal question with pill buttons | ✓ | |
+| `Alert` | A modal question with pill buttons, text fields and a preferred action | ✓ | |
 | `ActionSheet` | A list of choices that rises from the bottom as floating glass, with Cancel in a card of its own | ✓ | |
 | `PageControl` | Page dots on a capsule of glass | ✓ | |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum that you flick or drag to one, with the chosen row in a capsule | ✓ | |
@@ -354,7 +354,17 @@ import { ActionSheet, Alert, Sheet } from "@onlymoein/liquidglass";
   title="Delete shipment?"
   actions={[{ label: "Delete", role: "destructive", onSelect: remove }, { label: "Archive", onSelect: archive }, { label: "Cancel", role: "cancel" }]}
 />
+
+<Alert
+  open={renaming}
+  onOpenChange={setRenaming}
+  title="Rename shipment"
+  fields={[{ placeholder: "Name", defaultValue: shipment.name }]}
+  actions={[{ label: "Cancel", role: "cancel" }, { label: "Save", preferred: true, onSelect: ([name]) => rename(name) }]}
+/>
 ```
+
+An `Alert` with `fields` takes focus in the first one, and the action gets what was typed. The `preferred` action is filled and semibold, and Return chooses it.
 
 A sheet rests at half height as floating glass, and at full height as an opaque panel. `detents` chooses which heights it has. Drag it from anywhere, not just the handle. Scrolling content inside it hands drags back and forth as on iOS. Drags that start on a slider, a text field or anything marked `data-lg-no-sheet-drag` stay with that element.
 
