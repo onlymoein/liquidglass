@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { ActionSheet, Alert, Button, Menu, NavigationBar, Picker, PickerGroupPopover, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBar, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
+import { ActionSheet, Alert, Button, ColorWell, Menu, NavigationBar, Picker, PickerGroupPopover, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBar, TabBarAccessory, ToolbarGroup } from "../dist/index.js";
 import { icons, stroke } from "./shared";
 
 interface Swatch {
@@ -66,6 +66,7 @@ export function Phone() {
   const [weight, setWeight] = useState(60);
   const [hour, setHour] = useState("08");
   const [minute, setMinute] = useState("30");
+  const [tint, setTint] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
 
@@ -143,6 +144,7 @@ export function Phone() {
               <div className="group">
                 <label className="row">Show names <Switch aria-label="Show names" defaultChecked /></label>
                 <label className="row">Sync <Switch aria-label="Sync" /></label>
+                <div className="row">Tint <ColorWell aria-label="Tint" value={tint ?? "#0088ff"} onValueChange={setTint} /></div>
                 <div className="row">Columns <Stepper aria-label="Columns" value={size} min={1} max={4} onValueChange={setSize} /></div>
               </div>
               <div className="group">
@@ -175,7 +177,7 @@ export function Phone() {
         )}
       </div>
 
-      <div className="phone-tabs">
+      <div className="phone-tabs" style={tint ? ({ "--lg-tab-accent": tint } as CSSProperties) : undefined}>
         <div className="phone-dock" data-small={small ? "" : undefined}>
           <TabBarAccessory aria-label="Last opened swatch" placement={small ? "inline" : "above"}>
             <button type="button" className="accessory-open" aria-label={`Open ${recent.name}`} onClick={() => show(recent)}>

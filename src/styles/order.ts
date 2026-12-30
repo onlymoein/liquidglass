@@ -22,6 +22,7 @@ export const ORDER: readonly string[] = [
   "stepper",
   "page-control",
   "picker",
+  "color-well",
   "progress",
   "layer",
   "alert",

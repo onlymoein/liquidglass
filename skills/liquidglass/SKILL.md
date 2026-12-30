@@ -71,6 +71,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `ActionSheet` | A list of choices rising from the bottom as floating glass, Cancel in a card of its own | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum you flick or drag, the chosen one in a capsule; `PickerGroup` sets several side by side under one capsule | `aria-label` (on the wheel), `items: { value, label }[]`, `value`, `defaultValue`, `onValueChange`, `rows` (odd, 3 to 9, default 5) |
+| `ColorWell` | A round swatch that opens the colour picker (grid, spectrum, sliders, opacity) | `value` (hex: `#rrggbb` or `#rrggbbaa`), `defaultValue`, `onValueChange`, `supportsAlpha`, `title`, `swatches` |
 | `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | |
 | `GlassGroup` | Glass that flows together when pieces come close | `spacing` (points) |
 
