@@ -185,3 +185,18 @@ test("an alert that mounts shut commits once: it sets no state in a layout effec
   );
   expect(commits).toHaveBeenCalledTimes(1);
 });
+
+test("draws the preferred action cyan in dark mode only, and keeps the filled button's colour in light", () => {
+  render(<Alert open title="Save?" actions={[{ label: "Cancel", role: "cancel" }, { label: "Save", preferred: true }]} />);
+  const css = (name: string) => document.querySelector(`style[data-liquidglass="${name}"]`)!.textContent!;
+  const base = css("base");
+  // The light block (which a nested light theme also matches) clears the token, so light keeps the filled button's colour.
+  const light = base.slice(0, base.indexOf(':where([data-theme="dark"])'));
+  expect(light).toContain("--lg-fill-preferred: initial");
+  // Both dark blocks, the attribute and the system setting, set the measured cyan.
+  expect(base.match(/--lg-fill-preferred: rgb\(46 192 255\)/g)).toHaveLength(2);
+  // The action reads the token, and falls back to the filled button's colour where it isn't set.
+  const rule = css("alert").match(/\.lg-alert-action\[data-preferred\] \{[^}]*\}/)![0];
+  expect(rule).toContain("var(\n    --lg-fill-preferred,");
+  expect(rule).toContain("var(--lg-fill-shade)");
+});
