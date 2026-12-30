@@ -58,15 +58,28 @@
  * What a bar's buttons are sized to, measured on the iOS 27.2 simulator. iOS
  * sizes each button to its content and leaves 16pt between the buttons of one
  * capsule, so the padding here is that gap split in two plus the button's own:
- * a label has 16.5 either side alone, and in a shared capsule 15.5 between
+ * a medium-weight label has 16.15 either side alone, and in a shared capsule 15.5 between
  * buttons and 10.75 at its ends; an icon (about 20pt of ink in its 26pt box)
  * has 14.3 between buttons and 10.5 at the ends. Capsules come out as iOS's do:
- * "Edit" 62.3 wide, two icons 101, three 156.7, an icon and "Done" 117.
+ * "Edit" 62.3 wide, "Edit" and "Add" 114, two icons 101, three 156.7, an icon and "Done" 117.
  * The first and last are found among buttons only, so the copy layers some
  * browsers lay beside each button don't hide them.
  */
+
+/*
+ * A bar's labels are medium weight, not the regular a glass button has outside
+ * a bar, and the confirming one ("Done") is semibold. Measured on the iOS 27.2
+ * simulator as ink against this page's text at 400, 500 and 600: "Edit",
+ * "Add" and "Cancel" are 1.00, 0.98 and 0.99 of 500, "Done" 1.02 of 600. A
+ * button with an icon and a label wasn't measured, so it keeps the regular weight.
+ */
 .lg-toolbar-group > .lg-button:not([data-icon]) {
   padding: 0 15.5px;
+  font-weight: 500;
+}
+
+.lg-toolbar-group > .lg-button[data-bold] {
+  font-weight: 600;
 }
 
 .lg-toolbar-group > .lg-button:not([data-icon]):first-of-type {
@@ -78,7 +91,7 @@
 }
 
 .lg-toolbar-group > .lg-button:not([data-icon]):only-of-type {
-  padding: 0 16.5px;
+  padding: 0 16.15px;
 }
 
 .lg-toolbar-group > .lg-button[data-icon="only"] {

@@ -209,7 +209,7 @@ import { Button, Toolbar, ToolbarGroup } from "@onlymoein/liquidglass";
 </Toolbar>
 ```
 
-Put it first inside whatever scrolls; it sticks to the top. Buttons in one group share a piece of glass. When content scrolls under the bar, a frosted band fades in, as on iOS 27. Use `edge="soft"` for iOS 26's lighter blur, or `edge="none"` for neither. The arrow keys move between actions.
+Put it first inside whatever scrolls; it sticks to the top. Buttons in one group share a piece of glass, and their labels are medium weight as on iOS; `bold` sets the confirming one (`<Button bold>Done</Button>`) in semibold. When content scrolls under the bar, a frosted band fades in, as on iOS 27. Use `edge="soft"` for iOS 26's lighter blur, or `edge="none"` for neither. The arrow keys move between actions.
 
 `placement="bottom"` makes the bar Mail's and Notes': put it last inside whatever scrolls, and it floats over the bottom edge with 48-point glass 28 points in from the sides and bottom, as measured on iOS 27.2. A lone icon is a 48-point circle. Nothing under it is frosted, as on iOS, and taps between its pieces of glass reach the content.
 
