@@ -33,6 +33,7 @@ function Disabled() {
         <Button disabled>Save</Button>
         <Button variant="filled" disabled>Send</Button>
         <Switch aria-label="Roaming" defaultChecked disabled />
+        <Menu aria-label="File" items={[{ label: "Rename" }, { label: "Move", disabled: true }, { label: "Delete", destructive: true, disabled: true }]} />
       </div>
       <Slider aria-label="Brightness" defaultValue={40} disabled />
     </div>
@@ -727,6 +728,7 @@ const TILES: Tile[] = [
     code: `<Button disabled>Save</Button>
 <Button variant="filled" disabled>Send</Button>
 <Switch aria-label="Roaming" defaultChecked disabled />
+<Menu aria-label="File" items={[{ label: "Move", disabled: true }]} />
 <Slider aria-label="Brightness" defaultValue={40} disabled />`,
   },
   {
