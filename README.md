@@ -178,7 +178,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `ContextMenu` | A menu that opens when you hold something down or right-click it | ✓ | |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds whatever you put in it | ✓ | |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection, paged when it doesn't fit | ✓ | |
-| `DatePicker` | A date on a capsule that opens a calendar on glass | ✓ | |
+| `DatePicker` | A date, a time or both on capsules that open a calendar or time wheels on glass | ✓ | |
 | `Sheet` | A sheet that rises from the bottom and drags between heights | ✓ | |
 | `Alert` | A modal question with pill buttons, text fields and a preferred action | ✓ | |
 | `ActionSheet` | A list of choices that rises from the bottom as floating glass, with Cancel in a card of its own | ✓ | |

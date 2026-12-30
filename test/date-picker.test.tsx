@@ -170,13 +170,17 @@ test("on a phone, sits 16 points from the leading side wherever its button is", 
   expect(placeCalendar(button(16, 200), card, phone, true).left).toBe(402 - 16 - 320);
 });
 
-test("covers 12 points of its button, on the side with more room", () => {
+test("covers 12 points of its button, below it in the screen's top half and above it in the bottom half", () => {
   const low = placeCalendar(button(16, 413), card, phone);
   expect(low.side).toBe("bottom");
   expect(low.top).toBeCloseTo(413 + 36.33 - OVERLAP);
   const high = placeCalendar(button(16, 470), card, phone);
   expect(high.side).toBe("top");
   expect(high.top).toBeCloseTo(470 + OVERLAP - 334);
+  // Measured on iOS 27.2: a button 433 points down opens below, and one 442 down opens above.
+  expect(placeCalendar(button(137, 433), card, phone).side).toBe("bottom");
+  expect(placeCalendar(button(137, 433), card, phone).top).toBeCloseTo(457, 0);
+  expect(placeCalendar(button(137, 442), card, phone).side).toBe("top");
   // It keeps its top inside a window too short for it.
   expect(placeCalendar(button(16, 20), card, { width: 402, height: 300 }).top).toBe(8);
 });

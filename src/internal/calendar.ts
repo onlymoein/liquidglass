@@ -71,6 +71,10 @@ export function firstDayOf(locale: string | undefined): number {
 
 /** How far the calendar covers its trigger, measured on iOS 27. */
 export const OVERLAP = 12;
+/** The same for a capsule 38 points tall, the height of a time's and of a date's beside it. */
+export const OVERLAP_TALL = 13;
+/** How far the time's trailing edge sits inside its capsule's trailing edge on a phone, measured on iOS 27. */
+export const TIME_TAIL = 49.3;
 /** How far the calendar sits from the side of a phone's screen, measured on iOS 27. */
 export const INSET = 16;
 /** Below this width the window is taken for a phone's, where iOS pins the calendar to the side. */
@@ -79,31 +83,40 @@ export const PHONE = 500;
 /**
  * Where the calendar goes, given its trigger and its own size.
  *
- * On iOS 27 it covers 12 points of its trigger, on whichever side has more room, and on a phone
+ * On iOS 27 it covers 12 points of its trigger, below it when the trigger's top is in the top half
+ * of the screen and above it otherwise, and on a phone
  * it's always 16 points from the leading side of the screen, wherever the trigger is. In a wider
  * window it lines up with the trigger's leading edge instead.
+ *
+ * The time's wheels are placed the same way, except that on a phone their trailing edge follows
+ * the trigger's, `tail` points inside it, until the screen's side stops them.
  */
 export function placeCalendar(
   trigger: Rect,
   card: { width: number; height: number },
   viewport: { width: number; height: number },
   rtl = false,
+  { overlap = OVERLAP, tail }: { overlap?: number; tail?: number } = {},
 ): { left: number; top: number; side: "bottom" | "top" } {
   const bottom = trigger.top + trigger.height;
-  const below = viewport.height - bottom;
-  const above = trigger.top;
-  const side = below > above ? "bottom" : "top";
-  const wanted = side === "bottom" ? bottom - OVERLAP : trigger.top + OVERLAP - card.height;
+  // Below the trigger when its top is in the top half of the screen. At the screen's middle, 432
+  // points down an 874-point one, iOS 27.2 opens below, and from 442 it opens above.
+  const side = trigger.top < viewport.height / 2 ? "bottom" : "top";
+  const wanted = side === "bottom" ? bottom - overlap : trigger.top + overlap - card.height;
   const top = Math.max(EDGE, Math.min(wanted, viewport.height - EDGE - card.height));
   const inset = Math.min(INSET, Math.max(0, (viewport.width - card.width) / 2));
-  const lined =
-    viewport.width < PHONE
+  const phone = viewport.width < PHONE;
+  const lined = phone
+    ? tail !== undefined
       ? rtl
+        ? trigger.left + tail
+        : trigger.left + trigger.width - tail - card.width
+      : rtl
         ? viewport.width - inset - card.width
         : inset
-      : rtl
-        ? trigger.left + trigger.width - card.width
-        : trigger.left;
+    : rtl
+      ? trigger.left + trigger.width - card.width
+      : trigger.left;
   const left = Math.max(inset, Math.min(lined, viewport.width - inset - card.width));
   return { left, top, side };
 }

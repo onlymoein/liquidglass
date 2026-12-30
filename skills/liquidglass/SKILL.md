@@ -67,7 +67,7 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
 | `Popover` | A card of glass with an arrow that opens out of its trigger and holds anything; not modal | `aria-label` (required), `children`, `label` (pill trigger), `icon`, `side: "auto" \| "bottom" \| "top"`, `align: "start" \| "center" \| "end"`, `arrow` (default true), `open`, `defaultOpen`, `onOpenChange`, `trigger` (props for the trigger `Button`) |
 | `EditMenu` | The Cut / Copy / Paste capsule above a text selection; never takes focus or the selection | `items: { label, onSelect?, disabled? }[]`, `anchor` (a rect, or a `Range` or element), `open`, `onOpenChange`, `aria-label` |
-| `DatePicker` | A date that opens a calendar, iOS's compact date picker | `value`, `onValueChange`, `min`, `max`, `locale`, `firstDayOfWeek`, `name` |
+| `DatePicker` | A date, a time or both, iOS's compact date picker: a calendar or wheels open from the capsule | `mode: "date" \| "time" \| "dateAndTime"`, `value`, `onValueChange`, `min`, `max`, `locale`, `firstDayOfWeek`, `name` |
 | `Sheet` | Bottom sheet with detents | `open`, `onOpenChange`, `detents: ("medium" \| "large")[]`, `aria-label` |
 | `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", preferred?, disabled?, onSelect?(values) }[]`, `fields?: { placeholder?, defaultValue?, type? }[]` |
 | `ActionSheet` | A list of choices rising from the bottom as floating glass, Cancel in a card of its own | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
@@ -122,7 +122,7 @@ Placement rules that matter:
   them in `position: fixed`.
 - `ScrollEdge` goes **last inside the element that scrolls** (first, with `side="top"`); the bar
   it sits behind floats over that element, outside it.
-- `Menu`, `Popover`, `Sheet`, `Alert`, `ActionSheetContextMenuContextMenu` and `EditMenuDatePicker`'s calendar open in the top layer, so clipping and
+- `Menu`, `Popover`, `Sheet`, `Alert`, `ActionSheetContextMenuContextMenu` and `EditMenuDatePicker`'s calendar and wheels open in the top layer, so clipping and
   `z-index` around them don't matter.
 - `EditMenu` is placed from `anchor`, which can be the selection's `Range`: it follows it as the
   page scrolls. Items that don't fit the window's width go on pages with a chevron at each end.
