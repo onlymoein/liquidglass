@@ -182,7 +182,7 @@ It needs Expo SDK 54 or later and a development build; it doesn't run in Expo Go
 | `Sheet` | A sheet that rises from the bottom and drags between heights | ✓ | |
 | `Alert` | A modal question with pill buttons, text fields and a preferred action | ✓ | |
 | `ActionSheet` | A list of choices that rises from the bottom as floating glass, with Cancel in a card of its own | ✓ | |
-| `PageControl` | Page dots on a capsule of glass | ✓ | |
+| `PageControl` | Page dots on iOS's frosted capsule, eight at most in view | ✓ | |
 | `Picker`, `PickerGroup` | The iOS wheel: rows on a drum that you flick or drag to one, with the chosen row in a capsule | ✓ | |
 | `ColorWell` | A round swatch in a ring of colours that opens a picker: grid, spectrum, sliders, opacity and an eyedropper | ✓ | |
 | `Progress`, `Spinner` | A progress bar and the activity indicator, in iOS's three sizes | ✓ | |
@@ -453,6 +453,7 @@ Add the class `lg-grow` to a popup from Radix, Base UI or similar. It then grows
 | `--lg-segmented-lens-color` | The labels a held segmented control's lens carries; each keeps its own colour otherwise |
 | `--lg-glass-tinted` | The tint when `--lg-transparency` is below `0.5` |
 | `--lg-shine` | How strong the rim's lines are; `1` matches iOS 27 |
+| `--lg-page-dot`, `--lg-page-dot-current` | A page control's dots, and the current page's (white by default, as on iOS) |
 | `--lg-contrast`, `--lg-brightness`, `--lg-saturate` | What glass does to what's behind it (add `-small` for glass 60 points tall or less) |
 
 </details>
