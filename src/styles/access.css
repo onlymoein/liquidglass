@@ -5,9 +5,9 @@
 
    Increase Contrast comes between the two blocks of Reduce Transparency: its
    accents win over the first, and the opaque glass of the second wins over its
-   translucent glass. (With both on, iOS draws glass somewhere between the two,
-   an alert card at 245 over mid grey against 254 and 231 for each setting
-   alone; that isn't modelled yet.) */
+   translucent glass. With both on, iOS draws glass between the two (an alert
+   card at 245 over mid grey against 254 and 231 for each setting alone), so a
+   last block, for both together, loosens the opaque glass a little. */
 
 /* With Reduce Transparency the tab bar's accent is one plain blue, and its
    selected pill dims the bar a little (light) or goes black (dark). The switch,
@@ -109,5 +109,27 @@
 
   .lg-glass {
     --lg-transparency: 0;
+  }
+}
+
+/* With both on, glass is nearly opaque but still shows a little of what's behind
+   it. On iOS an alert card and the tab bar come out 229 over black and rise about
+   0.1 for each step of the backdrop in light mode, and 28 rising about 0.07 in dark
+   mode, over white, two greys and black. Laid over the library's backdrop (which
+   it lifts and flattens first), that is 83% white, or in dark mode 89% near-black.
+   The two fit within 6 in light mode and within 1 in dark mode. */
+@media (prefers-reduced-transparency: reduce) and (prefers-contrast: more) {
+  :where(:root, [data-theme]) {
+    --lg-glass-tinted: rgb(255 255 255 / 0.83);
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-glass-tinted: rgb(28 28 28 / 0.89);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-glass-tinted: rgb(28 28 28 / 0.89);
+    }
   }
 }
