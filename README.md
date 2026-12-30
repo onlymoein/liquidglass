@@ -354,6 +354,12 @@ The tab bar's bottom accessory, as in SwiftUI's `tabViewBottomAccessory`: a caps
 
 The iOS tab bar with a search tab. Tapping the circle grows it into the search field and folds the tabs into the icon of the tab you came from, which stays selected. Tapping that icon, or pressing Escape, closes the search and empties the field. `minimized` and `onExpand` fold the tabs on scroll as for `TabBar`, and the circle stays. It fills the width it's given, so put it in a box as wide as the screen. Give the tabs icons.
 
+Give an item a `badge` for the red mark on its icon: a number or a string shows as text, `true` shows a plain dot, and `0` or `false` show nothing. It needs an `icon`, and screen readers hear the text after the label. Badges are on the web `TabBar` only for now.
+
+```tsx
+<TabBar items={[{ value: "mail", label: "Mail", icon: <MailIcon />, badge: 12 }]} />
+```
+
 #### GlassGroup
 
 ```tsx
