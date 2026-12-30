@@ -1,9 +1,32 @@
-/* Input */
+/* Input
+
+   Measured on iOS 27.2 (iPhone 17 simulator), in a UISearchBar, a search field under a large title
+   and one in the bottom toolbar: a capsule of glass 44 points tall, the magnifier 20.67 by 19.33
+   points, 12 points in and drawn in the text colour, the text 17 points (medium in a search field)
+   starting 39.67 points in, and the clear button a 20-point filled circle in the text colour, its
+   centre 24.33 points from the end. */
+
+/* The placeholder is ink of the text colour at a fixed strength, so it takes up the glass's colour as
+   iOS's does: over the field's own frost iOS 27.2 drew it 149 on 253 in light mode and 109 on 32 in
+   dark, the same strength over the greyer field under a large title. */
+:where(:root, [data-theme="light"]) {
+  --lg-placeholder: rgb(0 0 0 / 0.415);
+}
+
+:where([data-theme="dark"]) {
+  --lg-placeholder: rgb(255 255 255 / 0.345);
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) {
+    --lg-placeholder: rgb(255 255 255 / 0.345);
+  }
+}
 
 .lg-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   box-sizing: border-box;
   width: 100%;
   max-width: 360px;
@@ -15,11 +38,16 @@
   transition: background-color 200ms ease;
 }
 
+.lg-input:has(> .lg-input-icon) {
+  padding-left: 12px;
+}
+
 .lg-input:focus-within {
   background-color: var(--lg-glass-active);
 }
 
-/* A plain fill, as iOS gives a search field under a large title. */
+/* A plain fill, as iOS 18 and earlier drew a search field under a large title. iOS 27 draws glass
+   there too, so the default variant is the one that matches it now. */
 .lg-input[data-variant="fill"] {
   background: var(--lg-fill-subtle);
   -webkit-backdrop-filter: none;
@@ -41,11 +69,15 @@
   color: inherit;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 17px;
+}
+
+.lg-input input[type="search"] {
+  font-weight: 500;
 }
 
 .lg-input input::placeholder {
-  color: var(--lg-muted);
+  color: var(--lg-placeholder);
 }
 
 .lg-input input::-webkit-search-cancel-button {
@@ -54,9 +86,11 @@
 
 .lg-input-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--lg-muted);
+  width: 20.667px;
+  height: 19.333px;
+  /* iOS sets it a third of a point above the middle. */
+  margin-bottom: 0.667px;
+  color: var(--lg-foreground);
 }
 
 .lg-input-icon {
@@ -75,18 +109,18 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-right: -8px;
+  margin-right: -7.667px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: var(--lg-muted);
+  color: var(--lg-foreground);
   background: none;
   cursor: pointer;
 }
 
 .lg-input-clear svg {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
 }
 
 .lg-input:has(input:disabled) {
