@@ -15,13 +15,13 @@
   box-sizing: border-box;
   width: var(--lg-popover-width, max-content);
   height: auto;
-  min-width: min(var(--lg-popover-min-width, 200px), calc(100vw - 16px));
-  max-width: min(var(--lg-popover-max-width, 340px), calc(100vw - 16px));
+  min-width: min(var(--lg-popover-min-width, 200px), calc(100vw - 20px));
+  max-width: min(var(--lg-popover-max-width, 340px), calc(100vw - 20px));
   margin: 0;
   padding: 0;
   overflow: visible;
   border: 0;
-  border-radius: 28px;
+  border-radius: var(--lg-popover-radius, 34px);
   color: var(--lg-foreground);
   background: none;
   font-size: 17px;
@@ -49,35 +49,36 @@
   border-radius: inherit;
   box-shadow:
     inset 0 0 0 0.5px var(--lg-edge),
-    0 12px 40px var(--lg-shadow);
+    0 12px 40px var(--lg-popover-shadow);
   pointer-events: none;
 }
 
 /* The arrow is glass of its own, cut to a rounded point, that runs a point into the card so
-   no seam shows between them. Its rim is stroked along the two slanted sides only. */
+   no seam shows between them. It is 33 wide and reaches 12.6, and its tip touches the trigger.
+   Its rim is stroked along the two slanted sides only, in the hairline UIKit draws round the card. */
 .lg-popover-arrow {
   --lg-size: 1;
   position: absolute;
-  top: -10px;
-  left: calc(var(--lg-popover-arrow, 50%) - 14px);
-  width: 28px;
-  height: 11px;
+  top: -12.6px;
+  left: calc(var(--lg-popover-arrow, 50%) - 16.5px);
+  width: 33px;
+  height: 13.6px;
   box-shadow: none;
   pointer-events: none;
 }
 
 .lg-popover-arrow-rim {
   position: absolute;
-  top: -10px;
-  left: calc(var(--lg-popover-arrow, 50%) - 14px);
-  stroke: var(--lg-popover-rim, rgb(255 255 255 / 0.5));
-  stroke-width: 0.75;
+  top: -12.6px;
+  left: calc(var(--lg-popover-arrow, 50%) - 16.5px);
+  stroke: var(--lg-popover-rim);
+  stroke-width: 0.5;
   pointer-events: none;
 }
 
 .lg-popover-card[data-side="top"] :is(.lg-popover-arrow, .lg-popover-arrow-rim) {
   top: auto;
-  bottom: -10px;
+  bottom: -12.6px;
   transform: scaleY(-1);
 }
 

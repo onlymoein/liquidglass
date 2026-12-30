@@ -328,11 +328,11 @@ import { Slider } from "@onlymoein/liquidglass";
 - `ticks` puts a mark at every `step`, as SwiftUI's stepped slider does, white over the fill and dark over the rest. It draws none if that would be more than 50, which would run together; pass a list instead, such as `ticks={[0, 25, 50, 75, 100]}`, to mark only those values.
 - `minimumIcon` and `maximumIcon` sit either side of the track in secondary ink, like UISlider's minimum and maximum value images. They are decoration and hidden from screen readers, so label the slider itself with `aria-label`.
 
-#### Sheet and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
+#### Sheet and a side that doesn't fit gives way to the other one). `align` lines it up with the trigger's centre, start or end. The arrow always points at the trigger's centre, and slides along the card as the card is held against the window's edge, but stays clear of its rounded corners. It's UIKit's arrow as measured on iOS 27.2: 33 points wide, rising 12.6 with its rounded tip touching the trigger, and the card stands 10 points from the window. `arrow={false}` leaves it off, and the card floats beside its trigger instead. A popover taller than the room scrolls its content, and follows its trigger as the page scrolls.
 
 With a `label` the trigger is a pill; without one, a round button with your `icon`, and `aria-label` names both it and the popover. `trigger` passes anything else to the button. Opened from the keyboard, focus starts on the first control in the popover; opened with a pointer it stays on the card, so nothing comes up ringed.
 
-The card is as wide as its content, between 200 and 340 points. Set `--lg-popover-width`, `--lg-popover-min-width`, `--lg-popover-max-width` and `--lg-popover-padding` (16px 20px) on the popover or any parent to change that.
+The card is as wide as its content, between 200 and 340 points. Set `--lg-popover-width`, `--lg-popover-min-width`, `--lg-popover-max-width`, `--lg-popover-padding` (16px 20px) and `--lg-popover-radius` (34px, as measured) on the popover or any parent to change that.
 
 #### Sheet, Alert and ActionSheet
 

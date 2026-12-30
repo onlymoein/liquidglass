@@ -5,8 +5,9 @@ import { hideFromTopLayer, showInTopLayer, triggerRect, viewport } from "./inter
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
 import { reducedMotion } from "./internal/modal";
+import { arrowOutline } from "./internal/arrow";
 import { ARROW, placePopover } from "./internal/placement";
-import { fitLens, fitRim } from "./internal/refraction";
+import { fitLens, fitRim, fitTone } from "./internal/refraction";
 import { useStyles } from "./internal/styles";
 import buttonCss from "./styles/button.css?inline";
 import popoverCss from "./styles/popover.css?inline";
@@ -51,13 +52,12 @@ const SETTLE_MS = 650;
 // The popover is measured and placed before it's first painted.
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// An arrow's outline in a box ARROW.width wide and ARROW.height + 1 tall, pointing up, with a
-// round tip. It runs a point into the popover so no seam shows where they meet.
+// The arrow's outline, in a box ARROW.width wide and ARROW.height + 1 tall, pointing up. It runs a
+// point into the popover so no seam shows where they meet; the rim is stroked along its two
+// slanted sides and tip only, and left off the base.
 const W = ARROW.width;
 const H = ARROW.height + 1;
-const ARROW_PATH = `M0 ${H} C${W * 0.19} ${H} ${W * 0.31} ${H - 2.2} ${W * 0.4} ${H - 5.6} C${W * 0.45} ${H - 8.6} ${W * 0.55} ${H - 8.6} ${W * 0.6} ${H - 5.6} C${W * 0.69} ${H - 2.2} ${W * 0.81} ${H} ${W} ${H} Z`;
-// What's stroked along its two slanted sides: the rim, which is left off the base.
-const ARROW_RIM = `M0 ${H} C${W * 0.19} ${H} ${W * 0.31} ${H - 2.2} ${W * 0.4} ${H - 5.6} C${W * 0.45} ${H - 8.6} ${W * 0.55} ${H - 8.6} ${W * 0.6} ${H - 5.6} C${W * 0.69} ${H - 2.2} ${W * 0.81} ${H} ${W} ${H}`;
+const { shape: ARROW_PATH, rim: ARROW_RIM } = arrowOutline();
 
 const focusable = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -88,6 +88,7 @@ export function Popover({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLSpanElement>(null);
+  const arrowRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const latest = useRef({ open, setOpen, side, align, arrow });
   const refocus = useRef(true);
@@ -163,7 +164,13 @@ export function Popover({
       stopLens = undefined;
       clearTimeout(settle);
       settle = setTimeout(() => {
-        stopLens = fitLens(surface);
+        const stopSurface = fitLens(surface);
+        // The arrow takes the card's tone, or it would show against it.
+        const stopArrow = arrowRef.current ? fitTone(arrowRef.current, Math.min(card.offsetWidth, card.offsetHeight)) : undefined;
+        stopLens = () => {
+          stopSurface();
+          stopArrow?.();
+        };
       }, after);
     };
     bend(reducedMotion() ? 0 : SETTLE_MS);
@@ -275,7 +282,7 @@ export function Popover({
           <span ref={surfaceRef} className="lg-glass lg-popover-surface" data-size-fixed aria-hidden />
           {arrow ? (
             <>
-              <span className="lg-glass lg-popover-arrow" data-size-fixed aria-hidden style={{ clipPath: `path("${ARROW_PATH}")` }} />
+              <span ref={arrowRef} className="lg-glass lg-popover-arrow" data-size-fixed aria-hidden style={{ clipPath: `path("${ARROW_PATH}")` }} />
               <svg className="lg-popover-arrow-rim" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none" aria-hidden>
                 <path d={ARROW_RIM} />
               </svg>

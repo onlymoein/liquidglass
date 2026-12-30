@@ -58,6 +58,8 @@
   --lg-surface: rgb(250 250 252 / 0.86);
   --lg-surface-edge: rgb(0 0 0 / 0.08);
   --lg-shadow: rgb(25 25 35 / 0.12);
+  --lg-popover-shadow: rgb(25 25 35 / 0.12);
+  --lg-popover-rim: rgb(0 0 0 / 0.2);
   --lg-highlight: rgb(60 60 67 / 0.09);
   --lg-separator: rgb(0 0 0 / 0.1);
   /* The edit menu's hairlines and page button, fitted to iOS 27: tones, not clear overlays. */
@@ -130,6 +132,8 @@
   --lg-surface: rgb(28 28 31 / 0.86);
   --lg-surface-edge: rgb(255 255 255 / 0.13);
   --lg-shadow: rgb(0 0 0 / 0.38);
+  --lg-popover-shadow: rgb(0 0 0 / 0.16);
+  --lg-popover-rim: rgb(0 0 0 / 0.2);
   --lg-highlight: rgb(235 235 245 / 0.13);
   --lg-separator: rgb(235 235 245 / 0.16);
   --lg-edit-line: rgb(84 84 84 / 0.5);
@@ -196,6 +200,8 @@
     --lg-surface: rgb(28 28 31 / 0.86);
     --lg-surface-edge: rgb(255 255 255 / 0.13);
     --lg-shadow: rgb(0 0 0 / 0.38);
+    --lg-popover-shadow: rgb(0 0 0 / 0.16);
+    --lg-popover-rim: rgb(0 0 0 / 0.2);
     --lg-highlight: rgb(235 235 245 / 0.13);
     --lg-separator: rgb(235 235 245 / 0.16);
     --lg-edit-line: rgb(84 84 84 / 0.5);
