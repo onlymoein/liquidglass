@@ -18,6 +18,15 @@
   width: var(--lg-card-width);
   border-radius: 33px;
   box-shadow: 0 8px 40px rgb(0 0 0 / 0.18);
+  /* The card's own tone, from the card tokens, whatever its height. In dark mode that's the
+     CSS filters on every browser, as the card isn't on regular glass's curve. */
+  --lg-contrast: var(--lg-card-contrast);
+  --lg-brightness: var(--lg-card-brightness);
+  --lg-saturate: var(--lg-card-saturate);
+  --lg-contrast-small: var(--lg-card-contrast);
+  --lg-brightness-small: var(--lg-card-brightness);
+  --lg-saturate-small: var(--lg-card-saturate);
+  --lg-curve: var(--lg-tone);
   animation:
     lg-fade-in 100ms ease-out 50ms backwards,
     lg-alert-settle 240ms 50ms backwards linear(0, 0.08 7%, 0.176 14%, 0.352 21%, 0.5 28%, 0.6 35%, 0.7 42%, 0.8 49%, 0.848 56%, 0.9 63%, 0.952 77%, 1);
@@ -28,34 +37,30 @@
   opacity: 0;
 }
 
-@keyframes lg-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes lg-alert-settle {
   from {
     transform: scale(1.125);
   }
 }
 
+/* Lines are 24 points apart in the title and 22 in the message, as on iOS 27.
+   One line of each still makes the card 92 points tall before the buttons. */
 .lg-alert-text {
-  padding: 23px 30px 20px;
+  padding: 22.5px 30px 19px;
 }
 
 .lg-alert-title {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 24px;
 }
 
 .lg-alert-message {
-  margin: 7px 0 0;
+  margin: 4.5px 0 0;
   color: var(--lg-secondary);
   font-size: 15px;
-  line-height: 20px;
+  line-height: 22px;
 }
 
 .lg-alert-actions {
@@ -91,5 +96,71 @@
 }
 
 .lg-alert-action[data-destructive] {
-  color: var(--lg-destructive-ink);
+  color: var(--lg-alert-destructive);
+}
+
+/* iOS leaves 16pt under the message when a field follows, then 20pt before the buttons. */
+.lg-alert-card[data-fields] .lg-alert-text {
+  padding-bottom: 16px;
+}
+
+/* One 48pt pill for one field; several share a single group with a hairline between them. */
+.lg-alert-fields {
+  margin: 0 16px 20px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--lg-action);
+}
+
+.lg-alert-field-row {
+  position: relative;
+}
+
+.lg-alert-field-row + .lg-alert-field-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto;
+  height: 0.5px;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.lg-alert-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: none;
+  caret-color: var(--lg-fill);
+  font: inherit;
+  font-size: 17px;
+}
+
+.lg-alert-field::placeholder {
+  color: var(--lg-track);
+}
+
+/* The preferred action is the filled button's colour, semibold, with white text. In dark mode
+   iOS 27 draws it a brighter cyan, so --lg-fill-preferred is set there and only there. */
+.lg-alert-action[data-preferred] {
+  color: #fff;
+  background-color: var(
+    --lg-fill-preferred,
+    color-mix(in srgb, color-mix(in srgb, var(--lg-fill) calc(100% - var(--lg-fill-shade)), #000) var(--lg-fill-alpha), transparent)
+  );
+  font-weight: 600;
+}
+
+.lg-alert-action[data-preferred]:active {
+  background-color: color-mix(in srgb, var(--lg-fill-preferred, var(--lg-fill)) 88%, #fff);
+  filter: none;
+}
+
+.lg-alert-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
 }

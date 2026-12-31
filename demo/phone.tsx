@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Alert, Button, Menu, NavigationBar, SearchField, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBar, ToolbarGroup } from "../dist/index.js";
+import { useRef, useState, type CSSProperties } from "react";
+import { ActionSheet, Alert, Button, ColorWell, DatePicker, Menu, NavigationBar, Picker, PickerGroup, Popover, ScrollEdge, SegmentedControl, Sheet, Slider, Stepper, Switch, TabBarAccessory, TabBarSearch, ToolbarGroup } from "../dist/index.js";
 import { icons, stroke } from "./shared";
 
 interface Swatch {
@@ -25,6 +25,10 @@ const SWATCHES: Swatch[] = [
   { name: "Harbour", from: "#2f7fa8", to: "#0c2a44", warm: false },
   { name: "Coral", from: "#ff8c7a", to: "#d4265c", warm: true },
 ];
+
+const two = (n: number) => String(n).padStart(2, "0");
+const HOURS = Array.from({ length: 24 }, (_, i) => ({ value: two(i), label: two(i) }));
+const MINUTES = Array.from({ length: 60 }, (_, i) => ({ value: two(i), label: two(i) }));
 
 type Sort = "Warm first" | "Cool first" | "A to Z";
 
@@ -52,13 +56,18 @@ export function Phone() {
   const [small, setSmall] = useState(false);
   const [sort, setSort] = useState<Sort>("Warm first");
   const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
   const [picked, setPicked] = useState<Swatch | null>(null);
   const [open, setOpen] = useState(false);
   const [palette, setPalette] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [pushed, setPushed] = useState(false);
   const [size, setSize] = useState(2);
   const [weight, setWeight] = useState(60);
+  const [hour, setHour] = useState("08");
+  const [minute, setMinute] = useState("30");
+  const [tint, setTint] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
 
@@ -87,24 +96,27 @@ export function Phone() {
   };
   const sortItem = (label: Sort) => ({ label, checked: sort === label, keepOpen: true, onSelect: () => setSort(label) });
   const saved = picked ? palette.includes(picked.name) : false;
+  const recent = picked ?? SWATCHES[0]!;
+  const recentSaved = palette.includes(recent.name);
 
   return (
     <div className="phone">
       <div className="phone-scroll" ref={scroller} onScroll={(event) => scrolled(event.currentTarget.scrollTop)}>
         {pushed ? (
           <>
-            <NavigationBar key="saved" level={3} title="Saved" onBack={() => push(false)} />
+            <NavigationBar key="saved" level={3} title="Saved" subtitle={`${palette.length} of ${SWATCHES.length} colours`} onBack={() => push(false)} />
             <div className="phone-page">
                 {palette.length ? <Cards swatches={SWATCHES.filter((swatch) => palette.includes(swatch.name))} onOpen={show} /> : <p className="phone-empty">Nothing saved yet. Open a swatch and tap Save.</p>}
             </div>
           </>
         ) : (
-          tab === "swatches" && (
+          tab === "swatches" && !searching && (
             <>
               <NavigationBar
                 key="swatches"
                 level={3}
                 title="Swatches"
+                subtitle={`${SWATCHES.length} colours`}
                 leading={<Menu aria-label="Sort" icon={stroke(icons.sort)} align="start" items={[{ heading: "Sort" }, sortItem("Warm first"), sortItem("Cool first"), sortItem("A to Z")]} />}
                 trailing={
                   <ToolbarGroup aria-label="Saved">
@@ -118,27 +130,46 @@ export function Phone() {
             </>
           )
         )}
-        {!pushed && tab === "search" && (
+        {!pushed && searching && (
           <>
             <NavigationBar key="search" level={3} title="Search" />
             <div className="phone-page">
-              <SearchField aria-label="Search swatches" placeholder="Try “plum”" value={query} onValueChange={setQuery} />
+              {SWATCHES.some((swatch) => swatch.name.toLowerCase().includes(query.trim().toLowerCase())) ? null : <p className="phone-empty">No swatch called “{query.trim()}”.</p>}
               <Cards swatches={SWATCHES.filter((swatch) => swatch.name.toLowerCase().includes(query.trim().toLowerCase()))} onOpen={show} />
             </div>
           </>
         )}
-        {!pushed && tab === "settings" && (
+        {!pushed && tab === "settings" && !searching && (
           <>
             <NavigationBar key="settings" level={3} title="Settings" />
             <div className="phone-page">
               <div className="group">
                 <label className="row">Show names <Switch aria-label="Show names" defaultChecked /></label>
                 <label className="row">Sync <Switch aria-label="Sync" /></label>
+                <div className="row">Tint <ColorWell aria-label="Tint" value={tint ?? "#0088ff"} onValueChange={setTint} /></div>
                 <div className="row">Columns <Stepper aria-label="Columns" value={size} min={1} max={4} onValueChange={setSize} /></div>
+                <div className="row">Print by <DatePicker aria-label="Print by" min={new Date()} /></div>
               </div>
               <div className="group">
                 <div className="row column">Finish <SegmentedControl aria-label="Finish" className="wide" defaultValue="matte" items={[{ value: "matte", label: "Matte" }, { value: "satin", label: "Satin" }, { value: "gloss", label: "Gloss" }]} /></div>
-                <div className="row column">Saturation <Slider aria-label="Saturation" value={weight} min={0} max={100} onValueChange={setWeight} /></div>
+                <div className="row column">
+                  <div className="row-head">
+                    Saturation
+                    <Popover aria-label="About saturation" icon={stroke(icons.info)} trigger={{ size: "small" }} style={{ "--lg-popover-width": "236px" } as CSSProperties}>
+                      <p className="popover-text">Scales every swatch from washed out to vivid. It only changes how they're shown.</p>
+                    </Popover>
+                  </div>
+                  <Slider aria-label="Saturation" value={weight} min={0} max={100} step={10} ticks minimumIcon={stroke(icons.drop, 1.4)} maximumIcon={stroke(icons.drop, 2.8)} onValueChange={setWeight} />
+                </div>
+              </div>
+              <div className="group">
+                <div className="row column">
+                  Remind me at {hour}:{minute}
+                  <PickerGroup>
+                    <Picker aria-label="Hour" rows={5} items={HOURS} value={hour} onValueChange={setHour} />
+                    <Picker aria-label="Minute" rows={5} items={MINUTES} value={minute} onValueChange={setMinute} />
+                  </PickerGroup>
+                </div>
               </div>
               <div className="group">
                 <div className="row column">Saved: {palette.length ? palette.join(", ") : "nothing yet"}</div>
@@ -147,21 +178,48 @@ export function Phone() {
             </div>
           </>
         )}
+        <ScrollEdge />
       </div>
 
-      <div className="phone-tabs">
-        <TabBar
-          aria-label="Sections"
-          value={tab}
-          onValueChange={go}
-          minimized={small}
-          onExpand={() => setSmall(false)}
-          items={[
-            { value: "swatches", label: "Swatches", icon: stroke(icons.swatch, 2) },
-            { value: "search", label: "Search", icon: stroke(icons.search, 2) },
-            { value: "settings", label: "Settings", icon: stroke(icons.gear, 2) },
-          ]}
-        />
+      <div className="phone-tabs" style={tint ? ({ "--lg-tab-accent": tint } as CSSProperties) : undefined}>
+        <div className="phone-dock" data-small={small ? "" : undefined} data-searching={searching ? "" : undefined}>
+          <TabBarAccessory aria-label="Last opened swatch" placement={small ? "inline" : "above"}>
+            <button type="button" className="accessory-open" aria-label={`Open ${recent.name}`} onClick={() => show(recent)}>
+              <span className="accessory-art" style={{ backgroundImage: `linear-gradient(145deg, ${recent.from}, ${recent.to})` }} />
+              <span className="accessory-title">
+                {recent.name}
+                {!small && <span className="accessory-sub">{picked ? "Last opened" : "Try this one"}</span>}
+              </span>
+            </button>
+            <Button
+              aria-label={recentSaved ? `Remove ${recent.name}` : `Save ${recent.name}`}
+              size="small"
+              icon={stroke(recentSaved ? icons.check : icons.plus, 2)}
+              onClick={() => setPalette((all) => (recentSaved ? all.filter((name) => name !== recent.name) : [...all, recent.name]))}
+            />
+          </TabBarAccessory>
+          <TabBarSearch
+            tabsLabel="Sections"
+            value={tab}
+            onValueChange={go}
+            minimized={small}
+            onExpand={() => setSmall(false)}
+            searching={searching}
+            onSearchingChange={(next) => {
+              setSearching(next);
+              setPushed(false);
+              top();
+            }}
+            query={query}
+            onQueryChange={setQuery}
+            placeholder="Try “plum”"
+            searchLabel="Search swatches"
+            items={[
+              { value: "swatches", label: "Swatches", icon: stroke(icons.swatch, 2) },
+              { value: "settings", label: "Settings", icon: stroke(icons.gear, 2), badge: palette.length },
+            ]}
+          />
+        </div>
       </div>
 
       <Sheet aria-label={picked?.name ?? "Swatch"} open={open} onOpenChange={setOpen}>
@@ -173,7 +231,8 @@ export function Phone() {
             variant="filled"
             size="large"
             onClick={() => {
-              if (picked) setPalette((all) => (saved ? all.filter((name) => name !== picked.name) : [...all, picked.name]));
+              if (saved) return setRemoving(true);
+              if (picked) setPalette((all) => [...all, picked.name]);
               setOpen(false);
             }}
           >
@@ -190,6 +249,23 @@ export function Phone() {
           </ul>
         </div>
       </Sheet>
+      <ActionSheet
+        open={removing}
+        onOpenChange={setRemoving}
+        title={`Remove ${picked?.name ?? "swatch"}?`}
+        message="It leaves your saved swatches."
+        actions={[
+          {
+            label: "Remove from saved",
+            role: "destructive",
+            onSelect: () => {
+              if (picked) setPalette((all) => all.filter((name) => name !== picked.name));
+              setOpen(false);
+            },
+          },
+          { label: "Cancel", role: "cancel" },
+        ]}
+      />
       <Alert
         open={asking}
         onOpenChange={setAsking}

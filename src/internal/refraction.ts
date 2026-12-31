@@ -454,6 +454,19 @@ export function rimAt(element: HTMLElement, width: number, height: number, radiu
   };
 }
 
+/**
+ * Gives glass that sits against a lensed surface, as a popover's arrow does against its card,
+ * the tone the lens gives the surface, so the two meet without a seam. Pass the smaller side
+ * of the surface it sits against. Glass clearer than regular has no such tone, as in `fit`.
+ */
+export function fitTone(element: HTMLElement, side: number): () => void {
+  if (!refractsBackdrop()) return () => {};
+  const transparency = parseFloat(getComputedStyle(element).getPropertyValue("--lg-transparency"));
+  if (transparency > 0.5) return () => {};
+  element.style.setProperty("--lg-size-curve", darkCurve(clamp((side - 60) / 60, 0, 1)));
+  return () => element.style.removeProperty("--lg-size-curve");
+}
+
 /** The lens for an element at its final size, where the browser can run it. Stop it before the size changes. */
 export function fitLens(element: HTMLElement): () => void {
   if (!refractsBackdrop()) return () => {};

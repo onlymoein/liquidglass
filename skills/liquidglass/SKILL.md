@@ -43,35 +43,51 @@ To load every component's CSS up front instead, import `@onlymoein/liquidglass/s
 - **Every control is controlled or uncontrolled.** Pass `value`/`checked`/`open` with
   `onValueChange`/`onCheckedChange`/`onOpenChange`, or `defaultValue`/`defaultChecked`/`defaultOpen`.
   The handler names are `on…Change`, never `onChange`.
-- **Label anything without text.** An icon-only `Button`, a `Switch`, a `Slider` and a `Menu` need
-  `aria-label` (`Menu` requires it).
+- **Label anything without text.** An icon-only `Button`, a `Switch`, a `Slider`, a `Menu` and a
+  `Popover` need `aria-label` (`Menu` and `Popover` require it).
 
 ## Components
 
 | Component | Use it for | Key props |
 | --- | --- | --- |
 | `Glass` | A plain piece of glass to put anything on | any `div` props |
-| `Button` | Glass or filled button | `variant: "glass" \| "filled"`, `size: "small" \| "regular" \| "large"` (28/36/52 pt), `icon`, `tint` (any CSS colour), `destructive` |
-| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under | `edge: "uniform" \| "soft" \| "none"`. Buttons in one `ToolbarGroup` share one piece of glass |
-| `NavigationBar` | A screen's top bar: back button, actions, large title that slides into the bar | `title` (required), `onBack`, `backLabel`, `leading`, `trailing`, `large` (default true), `level` |
-| `TabBar` | Tabs with a lens that follows the finger | `items: { value, label, icon?, href? }[]`, `value`, `onValueChange`, `minimized`, `onExpand`, `link` (e.g. Next.js `Link`) |
+| `Button` | Glass or filled button | `variant: "glass" \| "filled"`, `size: "small" \| "regular" \| "large"` (30/36.33/52.33 pt with a label, 25/30.67/46.67 with only an icon), `shape: "capsule" \| "circle"`, `icon`, `tint` (any CSS colour), `destructive`, `bold` (semibold label: a toolbar's "Done") |
+| `Toolbar`, `ToolbarGroup` | A bar of actions that sticks to the top of what scrolls and frosts as content passes under, or floats at the bottom (Mail, Notes) | `edge: "uniform" \| "soft" \| "none"` (top only), `placement: "top" \| "bottom"`. Buttons in one `ToolbarGroup` share one piece of glass |
+| `NavigationBar` | A screen's top bar: back button, actions, large title that slides into the bar | `title` (required), `subtitle`, `onBack`, `backLabel`, `leading`, `trailing`, `large` (default true), `level` |
+| `Sidebar` | A glass panel of destinations: rows that fill when chosen, sections that fold away, slides out when `open` is false | `items` (rows and `{heading, items, collapsible}` sections), `value`/`defaultValue`/`onValueChange`, `open`, `header`, `footer`, `link` |
+| `ScrollEdge` | The frosted band that fades in under a tab bar or bottom toolbar floating over scrolling content | `side: "top" \| "bottom"` (default bottom), `edge: "uniform" \| "soft"`, `size` (px, default 100). Decoration: hidden from screen readers |
+| `TabBar` | Tabs with a lens that follows the finger | `items: { value, label, icon?, href?, badge? }[]`, `value`, `onValueChange`, `minimized`, `onExpand`, `link` (e.g. Next.js `Link`) |
+| `TabBarAccessory` | A capsule of glass over the tab bar for a mini player or similar; `inline` beside a minimised bar | `aria-label`, `children` (your row), `placement: "above" \| "inline"` (position it yourself) |
+| `TabBarSearch` | `TabBar` plus a search circle that grows into a search field while the tabs fold into one icon | `items` (with icons), `value`, `onValueChange`, `searching`, `onSearchingChange`, `query`, `onQueryChange`, `onSearch`, `minimized`, `onExpand`, `searchLabel`, `placeholder`, `tabsLabel`. Fills its parent's width |
 | `Switch` | On/off | `checked`, `defaultChecked`, `onCheckedChange` |
-| `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step` |
+| `Slider` | A number on a track | `value`, `onValueChange`, `min`, `max`, `step`, `ticks` (`true` for a mark at each step, or a list of values), `minimumIcon`, `maximumIcon` |
 | `Stepper` | Minus/plus buttons | `value`, `onValueChange`, `min`, `max`, `step` |
 | `SegmentedControl` | One of a few choices | `items: { value, label, disabled? }[]`, `value`, `onValueChange` |
-| `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"` |
-| `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items`, `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
+| `Input`, `SearchField` | Text fields | `value`, `onValueChange`, `icon`, `variant: "glass" \| "fill"`, `placement: "inline" \| "toolbar"` (toolbar is the 48pt field of the bottom toolbar) |
+| `Menu` | A pull-down that grows out of its trigger | `aria-label` (required), `items` (an item's own `items` make it a submenu), `label` (pill trigger), `icon`, `align`, `chevron`, `trigger` (props for the trigger `Button`) |
 | `ContextMenu` | Hold down or right-click something to lift it and open a menu | `items`, `children` (what's held) |
+| `Popover` | A card of glass with an arrow that opens out of its trigger and holds anything; not modal | `aria-label` (required), `children`, `label` (pill trigger), `icon`, `side: "auto" \| "bottom" \| "top"`, `align: "start" \| "center" \| "end"`, `arrow` (default true), `open`, `defaultOpen`, `onOpenChange`, `trigger` (props for the trigger `Button`) |
+| `EditMenu` | The Cut / Copy / Paste capsule above a text selection; never takes focus or the selection | `items: { label, onSelect?, disabled? }[]`, `anchor` (a rect, or a `Range` or element), `open`, `onOpenChange`, `aria-label` |
+| `DatePicker` | A date, a time or both, iOS's compact date picker: a calendar or wheels open from the capsule | `mode: "date" \| "time" \| "dateAndTime"`, `value`, `onValueChange`, `min`, `max`, `locale`, `firstDayOfWeek`, `name` |
+| `ConfirmationDialog` | iOS's confirmation dialog on an iPhone: a popover with a title, a message and a stack of pill actions; `cancel` actions aren't drawn and run on Escape or a press outside | `actions` (`{ label, role?: "cancel" \| "destructive", onSelect? }[]`, required), `title`, `message`, `aria-label` (falls back to the title, then `label`), plus the `Popover` props (`label`, `icon`, `side`, `align`, `arrow`, `open`, `defaultOpen`, `onOpenChange`, `trigger`) |
 | `Sheet` | Bottom sheet with detents | `open`, `onOpenChange`, `detents: ("medium" \| "large")[]`, `aria-label` |
-| `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` |
+| `Alert` | A modal question | `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", preferred?, disabled?, onSelect?(values) }[]`, `fields?: { placeholder?, defaultValue?, type? }[]` |
+| `ActionSheet` | A list of choices in the alert's glass card, one pill each, Cancel last | `open`, `onOpenChange`, `title`, `message`, `actions: { label, role?: "cancel" \| "destructive", onSelect? }[]` (the `cancel` action is also Escape and a tap outside) |
 | `PageControl` | Page dots | `count`, `value`, `onValueChange`, `glass` |
-| `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | |
+| `Picker`, `PickerGroup` | The iOS wheel: rows on a drum you flick or drag, the chosen one in a capsule; `PickerGroup` sets several side by side under one capsule | `aria-label` (on the wheel), `items: { value, label }[]`, `value`, `defaultValue`, `onValueChange`, `rows` (odd, 3 to 9, default 5) |
+| `ColorWell` | A round swatch that opens the colour picker (grid, spectrum, sliders, opacity) | `value` (hex: `#rrggbb` or `#rrggbbaa`), `defaultValue`, `onValueChange`, `supportsAlpha`, `title`, `swatches` |
+| `Progress`, `Spinner` | Progress bar (`value` 0–1), activity indicator | `size: "small" \| "regular" \| "large"` (Spinner; 14, 20 or 37 points) |
 | `GlassGroup` | Glass that flows together when pieces come close | `spacing` (points) |
 
 Menu items are `{ label, icon?, onSelect?, href?, checked?, keepOpen?, destructive?, disabled? }`,
 `{ heading }`, or `"separator"`. `href` makes an item a link: `onSelect` runs instead if given,
 for a router's navigate, and ⌘, Ctrl, Shift or the middle button opens a new tab. Use
-`checked` with `keepOpen: true` for settings like a theme picker.
+`checked` with `keepOpen: true` for settings like a theme picker. `items` makes an item a
+submenu: choosing it opens a second glass card over the menu, titled with the item, and
+choosing the title (or Escape, or ←) folds it back. `Menu` opens submenus; `ContextMenu` doesn't yet.
+With a `checked` item, every row leaves a gutter for the checkmark. A menu that opens upward
+lists its items from the bottom, like iOS (sections and rows reversed, headings stay on top of
+their rows); write `items` in reading order and leave the reversing to the Menu.
 
 ```tsx
 <Toolbar aria-label="Notes">
@@ -104,9 +120,14 @@ for a router's navigate, and ⌘, Ctrl, Shift or the middle button opens a new t
 Placement rules that matter:
 
 - `Toolbar` and `NavigationBar` go **first inside the element that scrolls**; they stick to its
-  top. Don't wrap them in `position: fixed`.
-- `Menu`, `Sheet`, `Alert` and `ContextMenu` open in the top layer, so clipping and `z-index`
-  around them don't matter.
+  top. A `Toolbar` with `placement="bottom"` goes **last** and sticks to its bottom. Don't wrap
+  them in `position: fixed`.
+- `ScrollEdge` goes **last inside the element that scrolls** (first, with `side="top"`); the bar
+  it sits behind floats over that element, outside it.
+- `Menu`, `Popover`, `ConfirmationDialog`, `Sheet`, `Alert`, `ActionSheet`, `ContextMenu`, `EditMenu` and
+  `DatePicker`'s calendar and wheels open in the top layer, so clipping and `z-index` around them don't matter.
+- `EditMenu` is placed from `anchor`, which can be the selection's `Range`: it follows it as the
+  page scrolls. Items that don't fit the window's width go on pages with a chevron at each end.
 - In a `Sheet`, drags that start on a slider, a text field, or anything marked
   `data-lg-no-sheet-drag` stay with that element.
 - A popup from another library (Radix, Base UI) gets the menu's grow-in spring with the class
@@ -117,7 +138,7 @@ Placement rules that matter:
 - Light and dark follow the system. Pin one with `data-theme="light"` or `data-theme="dark"` on any
   ancestor.
 - `--lg-transparency`, set anywhere above the glass: `0` fully tinted, `0.5` regular (default),
-  `1` clear. Reduced transparency and increased contrast settings make glass fully tinted.
+  `1` clear. Reduce Transparency makes glass opaque and filled buttons the plain system colour; Increase Contrast makes glass heavier (still part see-through) and filled buttons, switches, sliders, progress bars and the tab bar's accent higher in contrast. With both on, glass is nearly opaque but keeps a little of what's behind it, between the two. A button's own `tint`, and any `--lg-fill`, `--lg-on` or `--lg-tab-accent` you set, are left as set.
 - Colours to override in your CSS: `--lg-fill` (accent of filled buttons and sliders), `--lg-on`
   (switch on), `--lg-segmented-lens-color` (labels in a held segmented lens), `--lg-glass-tinted` (the tint below 0.5), `--lg-shine` (rim strength, 1 = iOS),
   and `--lg-contrast`/`--lg-brightness`/`--lg-saturate` (with `-small` variants for glass 60 pt or
@@ -159,7 +180,8 @@ Placement rules that matter:
 | Glass is invisible or plain grey | Nothing colourful behind it, an ancestor with `filter`/`opacity`/`mask`/`backdrop-filter` is the backdrop root, or it's nested in other glass |
 | Edge doesn't bend | Safari or Firefox (expected); in Chromium, a CSP blocking `blob:` images, or `--lg-refraction: 0` |
 | Lens doesn't match a new `--lg-*` value | Those are read at measure time; resize or remount the glass |
-| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element |
+| Toolbar doesn't stick or frost | It isn't the first child of the scrolling element (a bottom one must be the last, and never frosts) |
+| ScrollEdge never shows | It isn't inside the scrolling element, or nothing is left to scroll beneath it |
 | A drag inside a `Sheet` moves the sheet | Mark the element `data-lg-no-sheet-drag` |
 | Styles missing in a test or SSR snapshot | Styles are inserted on first client render; import `@onlymoein/liquidglass/styles.css` |
 

@@ -1,14 +1,135 @@
 /* Reduce Transparency and Increase Contrast win over any transparency the app
-   sets, as they do on iOS. */
+   sets, as they do on iOS. The numbers are measured on the iOS 27.2 simulator
+   (parity/), on glass buttons over white, three greys and black, in both modes,
+   and on the switch, slider, progress bar and tab bar.
+
+   Increase Contrast comes between the two blocks of Reduce Transparency: its
+   accents win over the first, and the opaque glass of the second wins over its
+   translucent glass. With both on, iOS draws glass between the two (an alert
+   card at 245 over mid grey against 254 and 231 for each setting alone), so a
+   last block, for both together, loosens the opaque glass a little. */
+
+/* With Reduce Transparency the tab bar's accent is one plain blue, and its
+   selected pill dims the bar a little (light) or goes black (dark). The switch,
+   slider and progress bar keep their colours. With both settings on, iOS draws
+   the accents of Increase Contrast, so those come after this block. */
 @media (prefers-reduced-transparency: reduce) {
+  :where(:root, [data-theme]) {
+    --lg-tab-accent: rgb(0 131 248);
+    --lg-selection-filter: brightness(0.93);
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-tab-accent: rgb(0 145 255);
+    --lg-selection-filter: brightness(0);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-tab-accent: rgb(0 145 255);
+      --lg-selection-filter: brightness(0);
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  /* Glass keeps some of what's behind it: regular glass with about 47% white (or,
+     in dark mode, 88% near-black) laid over it. The filled button's colours are
+     the middle of the run iOS draws over white to black. The switch, slider,
+     progress bar and the tab bar's accent darken in light mode and lighten in
+     dark mode, and the progress bar's rail strengthens. */
+  :where(:root, [data-theme]) {
+    --lg-more-transparency: 0.265;
+    --lg-more-fill: rgb(25 102 233);
+    --lg-more-destructive: rgb(220 18 41);
+    --lg-on: rgb(0 137 50);
+    --lg-fill: rgb(30 110 244);
+    --lg-tab-accent: rgb(30 110 244);
+    --lg-progress-rail: rgb(118 118 128 / 0.28);
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-more-transparency: 0.037;
+    --lg-more-fill: rgb(92 184 255);
+    --lg-more-destructive: rgb(255 97 101);
+    --lg-on: rgb(74 217 104);
+    --lg-fill: rgb(92 184 255);
+    --lg-tab-accent: rgb(92 184 255);
+    --lg-progress-rail: rgb(118 118 128 / 0.44);
+    --lg-selection-filter: brightness(0.4);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-more-transparency: 0.037;
+      --lg-more-fill: rgb(92 184 255);
+      --lg-more-destructive: rgb(255 97 101);
+      --lg-on: rgb(74 217 104);
+      --lg-fill: rgb(92 184 255);
+      --lg-tab-accent: rgb(92 184 255);
+      --lg-progress-rail: rgb(118 118 128 / 0.44);
+      --lg-selection-filter: brightness(0.4);
+    }
+  }
+
+  .lg-glass {
+    --lg-transparency: var(--lg-more-transparency);
+  }
+
+  /* A tint of your own is left as it is, shade and see-through included. */
+  .lg-button[data-variant="filled"]:not([data-tint]) {
+    --lg-button-fill: var(--lg-more-fill);
+    --lg-fill-shade: 0%;
+    --lg-fill-alpha: 100%;
+  }
+
+  .lg-button[data-variant="filled"][data-destructive]:not([data-tint]) {
+    --lg-button-fill: var(--lg-more-destructive);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  /* Opaque: white, or in dark mode rgb(20 20 20), and the filled button in the
+     plain system colour whatever is behind it. */
+  :where(:root, [data-theme]) {
+    --lg-glass-tinted: rgb(255 255 255 / 0.96);
+    --lg-fill-shade: 0%;
+    --lg-fill-alpha: 100%;
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-glass-tinted: rgb(20 20 20);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-glass-tinted: rgb(20 20 20);
+    }
+  }
+
   .lg-glass {
     --lg-transparency: 0;
   }
 }
 
-@media (prefers-contrast: more) {
-  .lg-glass {
-    --lg-transparency: 0;
-    --lg-edge: color-mix(in srgb, var(--lg-foreground) 45%, transparent);
+/* With both on, glass is nearly opaque but still shows a little of what's behind
+   it. On iOS an alert card and the tab bar come out 229 over black and rise about
+   0.1 for each step of the backdrop in light mode, and 28 rising about 0.07 in dark
+   mode, over white, two greys and black. Laid over the library's backdrop (which
+   it lifts and flattens first), that is 83% white, or in dark mode 89% near-black.
+   The two fit within 6 in light mode and within 1 in dark mode. */
+@media (prefers-reduced-transparency: reduce) and (prefers-contrast: more) {
+  :where(:root, [data-theme]) {
+    --lg-glass-tinted: rgb(255 255 255 / 0.83);
+  }
+
+  :where([data-theme="dark"]) {
+    --lg-glass-tinted: rgb(28 28 28 / 0.89);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --lg-glass-tinted: rgb(28 28 28 / 0.89);
+    }
   }
 }

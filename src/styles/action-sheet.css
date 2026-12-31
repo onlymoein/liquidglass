@@ -1,0 +1,31 @@
+/* Action sheet */
+
+/* On an iPhone with iOS 27 an action sheet is the alert's own card: centred a little below the
+   middle, as wide as an alert, its title and message at the leading edge, and its choices a stack of
+   pills with Cancel last. It borrows the alert's rules for all of that, so what's here is only
+   what an alert lacks: a card that scrolls when there are more choices than the screen has room for,
+   and a ring on the pill the keyboard has reached. */
+.lg-action-sheet .lg-alert-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 56px);
+}
+
+/* The pills are clipped to the card's corners, not the glass itself, whose rim reaches past them. */
+.lg-action-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+
+/* With no title or message the pills have the card's inset above them too. */
+.lg-action-sheet .lg-alert-actions[data-bare] {
+  padding-top: 16px;
+}
+
+.lg-action-sheet .lg-alert-action:focus-visible {
+  outline: 2px solid var(--lg-ring);
+  outline-offset: 2px;
+}

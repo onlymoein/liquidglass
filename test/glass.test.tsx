@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
@@ -106,8 +106,7 @@ test("restyles the copy when a theme set further up changes", async () => {
 
   (container.firstElementChild as HTMLElement).dataset.theme = "dark";
   // Restyled once, on the next frame.
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(copied().style.color).toBe("rgb(255, 0, 0)");
+  await waitFor(() => expect(copied().style.color).toBe("rgb(255, 0, 0)"));
   style.remove();
 });
 
@@ -121,8 +120,7 @@ test("copies the marked backdrop again when its content changes", async () => {
     </div>,
   );
   document.querySelector("[data-liquidglass-backdrop]")!.textContent = "After";
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(screen.getByTestId("glass").previousElementSibling?.textContent).toBe("After");
+  await waitFor(() => expect(screen.getByTestId("glass").previousElementSibling?.textContent).toBe("After"));
 });
 
 test("ignores marked content that isn't behind the glass", () => {

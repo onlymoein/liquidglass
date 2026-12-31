@@ -5,6 +5,10 @@
   --lg-secondary: rgb(0 0 0 / 0.58);
   --lg-grabber: rgb(0 0 0 / 0.33);
   --lg-press-ink: rgb(0 0 0 / 0.77);
+  /* Disabled, as iOS 27's: a label on glass, the veil a filled button keeps, a stepper's spent end. */
+  --lg-disabled-ink: rgb(0 0 0 / 0.31);
+  --lg-disabled-fill: rgb(130 142 151 / 0.255);
+  --lg-tertiary: rgb(60 60 67 / 0.3);
   --lg-transparency: 0.5;
   /* How strong the rim's lines are. */
   --lg-shine: 1;
@@ -18,12 +22,31 @@
   --lg-saturate-small: 2;
   --lg-dark: initial;
   --lg-drop-strength: 1;
-  --lg-tab-accent: #005fc9;
+  /* iOS draws the selected tab's accent from what's behind the bar: in light mode (0,102,211) over
+     grey 64 and (0,121,236) over grey 192, in dark mode (35,180,255) over grey 64 and (73,218,255)
+     over grey 192. CSS can't read the backdrop, so each mode takes the value over the page it
+     usually has: light over a light one, dark over a dark one. */
+  --lg-tab-accent: #0079ec;
+  --lg-fill-preferred: initial;
   --lg-fill-subtle: rgb(118 118 128 / 0.12);
-  --lg-stepper: rgb(0 0 0 / 0.05);
+  /* Measured on iOS 27.2: the stepper's fill, its divider and the activity indicator's lit blade. */
+  --lg-progress-rail: rgb(118 118 128 / 0.2);
+  --lg-stepper: rgb(118 118 128 / 0.125);
+  --lg-stepper-divider: rgb(60 60 67 / 0.3);
+  --lg-spinner: rgb(60 60 67 / 0.51);
   --lg-thumb: #fff;
   --lg-scrim: rgb(0 0 0 / 0.2);
-  --lg-action: rgb(0 0 0 / 0.15);
+  /* An alert's action pill. iOS 27.2 draws it a fixed 31 levels darker than the card, which
+     a tint over the card can't follow exactly: this one stays within 10 levels of it over
+     white, grey and black pages (the old 15% was 13 off over black). */
+  --lg-action: rgb(0 0 0 / 0.18);
+  /* What the alert card does to its backdrop. iOS draws it a little lighter than regular
+     glass, and in dark mode not along regular glass's curve (see parity/). */
+  --lg-card-contrast: 0.315;
+  --lg-card-brightness: 1.59;
+  --lg-card-saturate: 2;
+  --lg-confirm-action: rgb(0 0 0 / 0.153);
+  --lg-confirm-message: rgb(60 60 67 / 0.7);
   --lg-sheet-opaque: #fff;
   --lg-fill-shade: 11%;
   --lg-fill-alpha: 100%;
@@ -38,16 +61,29 @@
   --lg-surface: rgb(250 250 252 / 0.86);
   --lg-surface-edge: rgb(0 0 0 / 0.08);
   --lg-shadow: rgb(25 25 35 / 0.12);
+  --lg-popover-shadow: rgb(25 25 35 / 0.12);
+  --lg-popover-rim: rgb(0 0 0 / 0.2);
   --lg-highlight: rgb(60 60 67 / 0.09);
   --lg-separator: rgb(0 0 0 / 0.1);
+  /* The edit menu's hairlines and page button, fitted to iOS 27: tones, not clear overlays. */
+  --lg-edit-line: rgb(51 51 51 / 0.115);
+  --lg-edit-more: rgb(118 118 128 / 0.085);
   --lg-fill-edge: 62%, #000;
   --lg-destructive: #ff383c;
-  --lg-destructive-ink: #dc1e30;
+  /* iOS draws red text on glass a little lighter or darker with the page behind it (a button's reads
+     205,20,24 over black to 254,55,59 over white, an alert's 193,12,15 to 235,42,45), which a fixed colour
+     can't follow: these sit where pages usually are, near white. See parity/. */
+  --lg-destructive-ink: #f73236;
+  --lg-alert-destructive: #e8282b;
   --lg-menu-destructive: #dc1e30;
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
   --lg-on: #34c759;
   --lg-fill: #0088ff;
+  /* The date picker's accent text, its greyed-out days and weekdays, and the digit on the day picked (iOS 27.2). */
+  --lg-date-tint: rgb(0 129 246);
+  --lg-date-faint: rgb(0 0 0 / 0.4);
+  --lg-date-on-selected: #fff;
   --lg-ring: rgb(0 0 0 / 0.4);
   --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
@@ -58,6 +94,9 @@
   --lg-secondary: rgb(255 255 255 / 0.6);
   --lg-grabber: rgb(255 255 255 / 0.3);
   --lg-press-ink: rgb(255 255 255);
+  --lg-disabled-ink: rgb(255 255 255 / 0.23);
+  --lg-disabled-fill: rgb(139 154 165 / 0.2);
+  --lg-tertiary: rgb(235 235 245 / 0.3);
   --lg-glass-tinted: rgb(30 30 32 / 0.95);
   --lg-glass-active: rgb(255 255 255 / 0.3);
   --lg-edge: transparent;
@@ -71,12 +110,23 @@
   /* Chromium can run the real curve; everywhere else falls back to the tone. */
   --lg-dark: opacity(1);
   --lg-drop-strength: 1.6;
-  --lg-tab-accent: #62dcff;
+  --lg-tab-accent: #23b4ff;
+  /* An alert's preferred action in dark mode: iOS 27 draws it a brighter cyan than a filled button. */
+  --lg-fill-preferred: rgb(46 192 255);
   --lg-fill-subtle: rgb(118 118 128 / 0.24);
-  --lg-stepper: rgb(255 255 255 / 0.1);
-  --lg-thumb: rgb(255 255 255 / 0.25);
+  --lg-progress-rail: rgb(118 118 128 / 0.36);
+  --lg-stepper: rgb(118 118 128 / 0.15);
+  --lg-stepper-divider: rgb(235 235 245 / 0.3);
+  --lg-spinner: rgb(235 235 245 / 0.47);
+  --lg-thumb: rgb(255 255 255 / 0.275);
   --lg-scrim: rgb(0 0 0 / 0.48);
-  --lg-action: rgb(255 255 255 / 0.1);
+  /* 28 levels lighter than the card on iOS 27.2; within 8 of that over every page (the old 10% was 14 off). */
+  --lg-action: rgb(255 255 255 / 0.145);
+  --lg-card-contrast: 0.7;
+  --lg-card-brightness: 0.94;
+  --lg-card-saturate: 1.6;
+  --lg-confirm-action: rgb(255 255 255 / 0.2);
+  --lg-confirm-message: rgb(235 235 245 / 0.65);
   --lg-sheet-opaque: #1c1c1e;
   --lg-fill-shade: 0%;
   --lg-fill-alpha: 95%;
@@ -86,16 +136,24 @@
   --lg-surface: rgb(28 28 31 / 0.86);
   --lg-surface-edge: rgb(255 255 255 / 0.13);
   --lg-shadow: rgb(0 0 0 / 0.38);
+  --lg-popover-shadow: rgb(0 0 0 / 0.16);
+  --lg-popover-rim: rgb(0 0 0 / 0.2);
   --lg-highlight: rgb(235 235 245 / 0.13);
   --lg-separator: rgb(235 235 245 / 0.16);
+  --lg-edit-line: rgb(84 84 84 / 0.5);
+  --lg-edit-more: rgb(118 118 128 / 0.19);
   --lg-destructive: #ff4245;
-  --lg-destructive-ink: #ff8498;
+  --lg-destructive-ink: #ff696c;
+  --lg-alert-destructive: #ff6e71;
   --lg-menu-destructive: #ff5254;
   --lg-fill-edge: 70%, #fff;
   --lg-track: rgb(235 235 245 / 0.3);
   --lg-rail: rgb(255 255 255 / 0.1);
   --lg-on: #30d158;
   --lg-fill: #0091ff;
+  --lg-date-tint: rgb(32 177 255);
+  --lg-date-faint: rgb(255 255 255 / 0.345);
+  --lg-date-on-selected: #000;
   --lg-ring: rgb(255 255 255 / 0.5);
 }
 
@@ -106,6 +164,9 @@
     --lg-secondary: rgb(255 255 255 / 0.6);
     --lg-grabber: rgb(255 255 255 / 0.3);
     --lg-press-ink: rgb(255 255 255);
+    --lg-disabled-ink: rgb(255 255 255 / 0.23);
+    --lg-disabled-fill: rgb(139 154 165 / 0.2);
+    --lg-tertiary: rgb(235 235 245 / 0.3);
     --lg-glass-tinted: rgb(30 30 32 / 0.95);
     --lg-glass-active: rgb(255 255 255 / 0.3);
     --lg-edge: transparent;
@@ -119,12 +180,22 @@
     /* Chromium can run the real curve; everywhere else falls back to the tone. */
     --lg-dark: opacity(1);
     --lg-drop-strength: 1.6;
-    --lg-tab-accent: #62dcff;
+    --lg-tab-accent: #23b4ff;
+    --lg-fill-preferred: rgb(46 192 255);
     --lg-fill-subtle: rgb(118 118 128 / 0.24);
-    --lg-stepper: rgb(255 255 255 / 0.1);
-    --lg-thumb: rgb(255 255 255 / 0.25);
+    --lg-progress-rail: rgb(118 118 128 / 0.36);
+    --lg-stepper: rgb(118 118 128 / 0.15);
+    --lg-stepper-divider: rgb(235 235 245 / 0.3);
+    --lg-spinner: rgb(235 235 245 / 0.47);
+    --lg-thumb: rgb(255 255 255 / 0.275);
     --lg-scrim: rgb(0 0 0 / 0.48);
-    --lg-action: rgb(255 255 255 / 0.1);
+    /* 28 levels lighter than the card on iOS 27.2; within 8 of that over every page (the old 10% was 14 off). */
+    --lg-action: rgb(255 255 255 / 0.145);
+    --lg-card-contrast: 0.7;
+    --lg-card-brightness: 0.94;
+    --lg-card-saturate: 1.6;
+    --lg-confirm-action: rgb(255 255 255 / 0.2);
+    --lg-confirm-message: rgb(235 235 245 / 0.65);
     --lg-sheet-opaque: #1c1c1e;
     --lg-fill-shade: 0%;
     --lg-fill-alpha: 95%;
@@ -134,16 +205,24 @@
     --lg-surface: rgb(28 28 31 / 0.86);
     --lg-surface-edge: rgb(255 255 255 / 0.13);
     --lg-shadow: rgb(0 0 0 / 0.38);
+    --lg-popover-shadow: rgb(0 0 0 / 0.16);
+    --lg-popover-rim: rgb(0 0 0 / 0.2);
     --lg-highlight: rgb(235 235 245 / 0.13);
     --lg-separator: rgb(235 235 245 / 0.16);
+    --lg-edit-line: rgb(84 84 84 / 0.5);
+    --lg-edit-more: rgb(118 118 128 / 0.19);
     --lg-destructive: #ff4245;
-    --lg-destructive-ink: #ff8498;
+    --lg-destructive-ink: #ff696c;
+    --lg-alert-destructive: #ff6e71;
     --lg-menu-destructive: #ff5254;
     --lg-fill-edge: 70%, #fff;
     --lg-track: rgb(235 235 245 / 0.3);
     --lg-rail: rgb(255 255 255 / 0.1);
     --lg-on: #30d158;
     --lg-fill: #0091ff;
+    --lg-date-tint: rgb(32 177 255);
+    --lg-date-faint: rgb(255 255 255 / 0.345);
+    --lg-date-on-selected: #000;
     --lg-ring: rgb(255 255 255 / 0.5);
   }
 }

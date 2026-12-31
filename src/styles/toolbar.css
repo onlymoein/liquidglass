@@ -41,7 +41,7 @@
   mask-image: linear-gradient(#000 40%, transparent);
 }
 
-/* 44 points tall on iOS: a lone icon is a circle, and icons in a group are 50 wide. */
+/* 44 points tall on iOS, and a lone icon is a circle. */
 .lg-toolbar-group {
   display: flex;
   align-items: center;
@@ -54,17 +54,110 @@
   border-radius: 22px;
 }
 
-.lg-toolbar-group > .lg-button[data-icon="only"] {
-  width: 50px;
+/*
+ * What a bar's buttons are sized to, measured on the iOS 27.2 simulator. iOS
+ * sizes each button to its content and leaves 16pt between the buttons of one
+ * capsule, so the padding here is that gap split in two plus the button's own:
+ * a medium-weight label has 16.15 either side alone, and in a shared capsule 15.5 between
+ * buttons and 10.75 at its ends; an icon (about 20pt of ink in its 26pt box)
+ * has 14.3 between buttons and 10.5 at the ends. Capsules come out as iOS's do:
+ * "Edit" 62.3 wide, "Edit" and "Add" 114, two icons 101, three 156.7, an icon and "Done" 117.
+ * The first and last are found among buttons only, so the copy layers some
+ * browsers lay beside each button don't hide them.
+ */
+
+/*
+ * A bar's labels are medium weight, not the regular a glass button has outside
+ * a bar, and the confirming one ("Done") is semibold. Measured on the iOS 27.2
+ * simulator as ink against this page's text at 400, 500 and 600: "Edit",
+ * "Add" and "Cancel" are 1.00, 0.98 and 0.99 of 500, "Done" 1.02 of 600. A
+ * button with an icon and a label wasn't measured, so it keeps the regular weight.
+ */
+.lg-toolbar-group > .lg-button:not([data-icon]) {
+  padding: 0 15.5px;
+  font-weight: 500;
 }
 
-.lg-toolbar-group > .lg-button[data-icon="only"]:only-child {
+.lg-toolbar-group > .lg-button[data-bold] {
+  font-weight: 600;
+}
+
+.lg-toolbar-group > .lg-button:not([data-icon]):first-of-type {
+  padding-left: 10.75px;
+}
+
+.lg-toolbar-group > .lg-button:not([data-icon]):last-of-type {
+  padding-right: 10.75px;
+}
+
+.lg-toolbar-group > .lg-button:not([data-icon]):only-of-type {
+  padding: 0 16.15px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"] {
+  width: auto;
+  padding: 0 14.3px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:first-of-type {
+  padding-left: 10.5px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:last-of-type {
+  padding-right: 10.5px;
+}
+
+.lg-toolbar-group > .lg-button[data-icon="only"]:only-of-type {
   width: 44px;
+  padding: 0;
 }
 
 .lg-toolbar-group > .lg-button > svg {
   width: 26px;
   height: 26px;
+}
+
+/* A bottom toolbar floats over the end of what scrolls, as in Mail and Notes. Measured on
+   iOS 27.2 (iPhone 17): its glass is 48 points tall, 28 in from the sides and the bottom of the
+   screen, and 12 apart; a lone icon is a 48-point circle; icons in a group take at least 50 points,
+   4 apart. Nothing under it is frosted, and touches between its pieces of glass reach the content. */
+.lg-toolbar[data-placement="bottom"] {
+  top: auto;
+  bottom: 0;
+  padding: 0 28px 28px;
+  pointer-events: none;
+}
+
+.lg-toolbar[data-placement="bottom"] > * {
+  pointer-events: auto;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group {
+  gap: 4px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 24px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button:only-of-type {
+  padding: 0 16px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button[data-icon="only"] {
+  width: auto;
+  min-width: 50px;
+  padding: 0 12px;
+}
+
+.lg-toolbar[data-placement="bottom"] .lg-toolbar-group > .lg-button[data-icon="only"]:only-of-type {
+  width: 48px;
+  min-width: 0;
+  padding: 0;
 }
 
 /* Buttons in a group share its glass instead of each having their own. */
@@ -84,7 +177,7 @@
 
 /* Only a mouse lights a button under it: a touch browser keeps hover on whatever was tapped. */
 @media (hover: hover) and (pointer: fine) {
-  .lg-toolbar-group > .lg-button:not([data-variant="filled"]):hover {
+  .lg-toolbar-group > .lg-button:not([data-variant="filled"]):hover:where(:enabled) {
     background-color: var(--lg-glass-active);
   }
 }

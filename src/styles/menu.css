@@ -38,7 +38,8 @@
 }
 
 /* A menu taller than the room there is scrolls, and a finger can scroll it. */
-.lg-menu-card[data-scrolls] {
+.lg-menu-card[data-scrolls],
+.lg-menu-sub[data-scrolls] {
   touch-action: pan-y;
 }
 
@@ -51,7 +52,8 @@
 }
 
 /* While its shape runs through the morph the rim can't follow it, so a plain edge does. */
-.lg-menu-card[data-morphing] .lg-menu-surface {
+.lg-menu-card[data-morphing] .lg-menu-surface,
+.lg-menu-sub[data-morphing] .lg-menu-surface {
   -webkit-mask-box-image: none;
   mask-border: none;
   box-shadow:
@@ -61,7 +63,8 @@
     0 12px 40px var(--lg-shadow);
 }
 
-.lg-menu-card[data-morphing] .lg-menu-surface::before {
+.lg-menu-card[data-morphing] .lg-menu-surface::before,
+.lg-menu-sub[data-morphing] .lg-menu-surface::before {
   display: none;
 }
 
@@ -92,9 +95,10 @@
   pointer-events: none;
 }
 
+/* As the trigger's icon is: it takes the trigger's font size. */
 .lg-menu-glyph > svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20em / 17);
+  height: calc(20em / 17);
 }
 
 /* A labelled trigger's face, laid out as the button lays it out. */
@@ -125,7 +129,8 @@
   padding: 10px 8px;
 }
 
-.lg-menu-card[data-scrolls] .lg-menu-content {
+.lg-menu-card[data-scrolls] .lg-menu-content,
+.lg-menu-sub[data-scrolls] .lg-menu-content {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -206,9 +211,31 @@
   color: var(--lg-destructive-ink);
 }
 
+/* After the red, so a destructive row that can't be chosen is as grey as the rest. */
 .lg-menu-item:disabled {
-  opacity: 0.38;
+  color: var(--lg-disabled-ink);
   cursor: default;
+}
+
+/* A picture can't take the grey, so it fades. So does an SVG that paints in a colour of its own
+   instead of currentColor: the ink greys the rest. */
+.lg-menu-item:disabled > img,
+.lg-menu-item:disabled
+  > svg:is(
+    [fill]:not([fill="none"], [fill="currentColor"], [fill="inherit"]),
+    [stroke]:not([stroke="none"], [stroke="currentColor"], [stroke="inherit"]),
+    [style*="fill"],
+    [style*="stroke"]
+  ),
+.lg-menu-item:disabled
+  > svg
+  :is(
+    [fill]:not([fill="none"], [fill="currentColor"], [fill="inherit"]),
+    [stroke]:not([stroke="none"], [stroke="currentColor"], [stroke="inherit"]),
+    [style*="fill"],
+    [style*="stroke"]
+  ) {
+  opacity: 0.35;
 }
 
 .lg-menu-separator {
@@ -230,19 +257,83 @@
   padding-top: 4px;
 }
 
-/* A choice keeps the room for its checkmark, chosen or not, so the labels line up. */
+/* With a choice in the menu, every row and heading leaves a gutter on the left, 15 points as
+   measured on iOS 27, and a choice's checkmark sits in it, chosen or not. */
+[data-gutter] > .lg-menu-content > .lg-menu-item,
+[data-gutter] > .lg-menu-content > .lg-menu-heading {
+  padding-left: 35px;
+}
+
 .lg-menu-check {
-  flex: none;
+  position: absolute;
+  top: 50%;
+  left: 12px;
   display: grid;
   place-items: center;
   width: 16px;
   height: 16px;
-  margin-right: -2px;
+  translate: 0 -50%;
 }
 
 .lg-menu-check > svg {
   width: 14px;
   height: 14px;
+}
+
+/* A submenu: a second card of glass over the menu, as wide as it, set and grown out of the row
+   that opened it by the menu. */
+.lg-menu-sub {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 16px);
+  border-radius: 33px;
+  touch-action: none;
+}
+
+.lg-menu-sub:focus {
+  outline: none;
+}
+
+.lg-menu-sub[data-leaving] {
+  pointer-events: none;
+}
+
+/* Its row's chevron, after the label. */
+.lg-menu-item > .lg-menu-more {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+/* The row that opened a submenu is its title: heavier, with the chevron turned down as the
+   card opens. */
+.lg-menu-sub-head {
+  font-weight: 600;
+}
+
+.lg-menu-sub-head > .lg-menu-more {
+  transform: rotate(calc(var(--lg-turn, 1) * 90deg));
+}
+
+/* What a submenu covers shrinks away from it and dims, toward the edge the menu grew from.
+   It's custom properties the menu's own opening and closing don't write, as they do transform
+   and opacity, and only while a submenu is over it, so nothing else is made a layer. */
+[data-receder] > .lg-menu-surface,
+[data-receder] > .lg-menu-content {
+  scale: calc(1 - var(--lg-recede, 0) * 0.03);
+  translate: 0 calc(var(--lg-recede, 0) * var(--lg-recede-dy, 0px));
+  opacity: calc(1 - var(--lg-recede, 0) * 0.55);
+}
+
+/* The menu closing takes its submenus with it. */
+.lg-menu-card[data-phase="leaving"] > .lg-menu-sub {
+  opacity: 0;
+  transition: opacity 90ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

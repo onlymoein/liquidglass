@@ -539,6 +539,11 @@ h3 {
   text-shadow: var(--wall-shadow);
 }
 
+/* Icons at a slider's ends read as the wall's ink, like the readout under it. */
+.wide .lg-slider-icon {
+  color: var(--wall-ink);
+}
+
 .hold {
   display: grid;
   place-items: center;
@@ -548,6 +553,19 @@ h3 {
   font-weight: 600;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.edit-text {
+  max-width: 260px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  cursor: text;
+}
+
+.edit-done {
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
 .rows {
@@ -580,16 +598,177 @@ h3 {
   width: 100%;
 }
 
+/* The tab bar's accessory floats above the bar, and slides in beside it once the bar shrinks. */
+.accessory-demo,
+.phone-dock {
+  position: relative;
+  display: inline-block;
+}
+
+/* As wide as the phone leaves it, for the search field and for the accessory between the tabs and the search circle. */
+.phone-dock {
+  width: 100%;
+}
+
+.accessory-demo > .lg-tab-accessory,
+.phone-dock > .lg-tab-accessory {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  transition:
+    left 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
+    bottom 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
+    height 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
+    border-radius 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.accessory-demo[data-small] > .lg-tab-accessory,
+.phone-dock[data-small] > .lg-tab-accessory {
+  bottom: 0;
+  left: 57px;
+}
+
+.phone-dock[data-small] > .lg-tab-accessory {
+  right: 70px;
+}
+
+.phone-dock[data-small] > .lg-tab-search {
+  justify-content: space-between;
+}
+
+/* The search field takes the accessory's place, as the keyboard does on a phone. */
+.phone-dock[data-searching] > .lg-tab-accessory {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.accessory-demo {
+  margin-top: 56px;
+}
+
+.accessory-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lg-tab-accessory[data-placement="inline"] .accessory-open {
+  gap: 8px;
+}
+
+.accessory-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #19c3c9, #0a4fb5);
+}
+
+.lg-tab-accessory[data-placement="inline"] .accessory-art {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.accessory-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accessory-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+/* The search field fills the width it's given, as it does on a phone. */
+.tabs-demo .lg-tab-search {
+  max-width: 420px;
+}
+
 .stage[data-bare] {
   display: block;
   height: 300px;
   padding: 0;
 }
 
+/* A sidebar floats over the stage, with the stage's colours running under it. */
+.stage[data-bare]:has(.sidebar-demo) {
+  height: 420px;
+}
+
+.sidebar-demo {
+  --lg-sidebar-width: 250px;
+  position: relative;
+  height: 100%;
+}
+
+.sidebar-demo > .lg-sidebar {
+  position: absolute;
+  inset: 10px auto 10px 10px;
+  height: auto;
+  z-index: 1;
+}
+
+.sidebar-title {
+  position: absolute;
+  right: 28px;
+  bottom: 12px;
+  margin: 0;
+  color: var(--wall-ink);
+  font-size: clamp(48px, 9vw, 104px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  text-shadow: var(--wall-shadow);
+}
+
+.sidebar-show {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
 .scroll-demo {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* A bar floating over the bottom of a scrolling panel, with ScrollEdge behind it. */
+.edge-demo {
+  position: relative;
+  height: 100%;
+}
+
+.edge-bar {
+  position: absolute;
+  inset: auto 0 14px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.edge-bar > * {
+  pointer-events: auto;
 }
 
 .scroll-fill {
@@ -697,13 +876,19 @@ h3 {
 .phone-page {
   display: grid;
   gap: 14px;
-  padding: 6px 16px 112px;
+  padding: 6px 16px 168px;
 }
 
 /* The titles sit on the wallpaper, so they take its ink. */
 .phone .lg-nav-title,
 .phone .lg-nav-large {
   color: var(--wall-ink);
+  text-shadow: var(--wall-shadow);
+}
+
+.phone .lg-nav-subtitle,
+.phone .lg-nav-large-subtitle {
+  color: color-mix(in srgb, var(--wall-ink) 78%, transparent);
   text-shadow: var(--wall-shadow);
 }
 
@@ -745,6 +930,27 @@ h3 {
   background: var(--card);
 }
 
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.popover-body {
+  display: grid;
+  gap: 12px;
+}
+
+.popover-title {
+  font-weight: 600;
+}
+
+.popover-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
 .row.column {
   display: grid;
   justify-content: stretch;
@@ -756,6 +962,7 @@ h3 {
   inset: auto 0 14px;
   display: flex;
   justify-content: center;
+  padding: 0 14px;
   pointer-events: none;
 }
 
