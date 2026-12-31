@@ -119,3 +119,24 @@ test("brings its own stylesheet part, after the popover's", () => {
   expect(names).toContain("confirmation-dialog");
   expect(names.indexOf("popover")).toBeLessThan(names.indexOf("confirmation-dialog"));
 });
+
+test("a disabled action can't be chosen", () => {
+  const onSelect = vi.fn();
+  render(<ConfirmationDialog label="Options" title="Sure?" actions={[{ label: "Delete", disabled: true, onSelect }, { label: "Archive" }]} />);
+  fireEvent.click(trigger());
+  const action = screen.getByRole<HTMLButtonElement>("button", { name: "Delete" });
+  expect(action.disabled).toBe(true);
+  fireEvent.click(action);
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(card()).toBeTruthy();
+});
+
+test("a disabled cancel action doesn't run, but the dialog still closes: nothing in it says that it can't", () => {
+  const onSelect = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<ConfirmationDialog label="Options" title="Sure?" onOpenChange={onOpenChange} actions={[{ label: "Delete" }, { label: "Cancel", role: "cancel", disabled: true, onSelect }]} />);
+  fireEvent.click(trigger());
+  fireEvent.keyDown(card(), { key: "Escape" });
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(onSelect).not.toHaveBeenCalled();
+});

@@ -20,6 +20,12 @@ const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
+/** An opacity in hundredths, or in thousandths where hundredths would come back as another of hex's 256 steps. */
+const opacity = (a: number): number => {
+  const short = Math.round(a * 100) / 100;
+  return Math.round(short * 255) === Math.round(a * 255) ? short : Math.round(a * 1000) / 1000;
+};
+
 /** Reads `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`. Anything else is null. */
 export function parseColor(input: unknown): Rgba | null {
   if (typeof input !== "string") return null;
@@ -28,7 +34,7 @@ export function parseColor(input: unknown): Rgba | null {
   let hex = text.slice(1);
   if (hex.length <= 4) hex = [...hex].map((digit) => digit + digit).join("");
   const byte = (at: number) => parseInt(hex.slice(at, at + 2), 16);
-  return { r: byte(0), g: byte(2), b: byte(4), a: hex.length === 8 ? Math.round((byte(6) / 255) * 100) / 100 : 1 };
+  return { r: byte(0), g: byte(2), b: byte(4), a: hex.length === 8 ? opacity(byte(6) / 255) : 1 };
 }
 
 const pair = (value: number): string => Math.round(clamp(value, 0, 255)).toString(16).padStart(2, "0");
@@ -41,7 +47,7 @@ export function formatColor({ r, g, b, a }: Rgba, alpha = true): string {
 
 /** Something a style can take, built from numbers alone. */
 export function cssColor({ r, g, b, a }: Rgba): string {
-  return `rgb(${Math.round(clamp(r, 0, 255))} ${Math.round(clamp(g, 0, 255))} ${Math.round(clamp(b, 0, 255))} / ${Math.round(clamp(a, 0, 1) * 100) / 100})`;
+  return `rgb(${Math.round(clamp(r, 0, 255))} ${Math.round(clamp(g, 0, 255))} ${Math.round(clamp(b, 0, 255))} / ${opacity(clamp(a, 0, 1))})`;
 }
 
 export function rgbToHsv({ r, g, b, a }: Rgba): Hsva {

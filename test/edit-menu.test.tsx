@@ -297,3 +297,13 @@ test("sits in the top layer where the browser has popovers", () => {
     delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
   }
 });
+
+test("items can be taken away while it's open on a later page", () => {
+  Object.assign(window, { innerWidth: 300 });
+  const five = ["Cut", "Copy", "Paste", "Look Up", "Share"].map((label) => ({ label }));
+  const names = () => screen.getAllByRole("menuitem").map((item) => item.textContent);
+  const { rerender } = render(<EditMenu open anchor={anchor} items={five} />);
+  fireEvent.click(document.querySelector('[data-more="next"]')!);
+  rerender(<EditMenu open anchor={anchor} items={five.slice(0, 2)} />);
+  expect(names()).toEqual(["Cut", "Copy"]);
+});

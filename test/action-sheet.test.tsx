@@ -157,3 +157,27 @@ test("two open at once keep their own labels", () => {
   const [first, second] = [...document.querySelectorAll("dialog")];
   expect(first!.getAttribute("aria-labelledby")).not.toBe(second!.getAttribute("aria-labelledby"));
 });
+
+test("a disabled action can't be chosen, and the arrow keys pass over it", () => {
+  const onSelect = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<ActionSheet open onOpenChange={onOpenChange} title="Share" actions={[{ label: "Copy" }, { label: "Mail", disabled: true, onSelect }, { label: "Print" }]} />);
+  const [copy, mail, print] = rows();
+  expect(mail!.disabled).toBe(true);
+  fireEvent.click(mail!);
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(onOpenChange).not.toHaveBeenCalled();
+  copy!.focus();
+  fireEvent.keyDown(copy!, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(print);
+});
+
+test("a disabled cancel action isn't reached by Escape or a tap outside, as in an alert", () => {
+  const onSelect = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<ActionSheet open onOpenChange={onOpenChange} title="Share" actions={[{ label: "Copy" }, { label: "Cancel", role: "cancel", disabled: true, onSelect }]} />);
+  fireEvent(dialog(), new Event("cancel", { cancelable: true }));
+  fireEvent.click(scrim());
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
