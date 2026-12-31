@@ -257,7 +257,8 @@ export function EditMenu({
 
   if (!mounted) return null;
 
-  const shown = pages === null ? items.map((_, index) => index) : (pages[Math.min(page, pages.length - 1)] ?? []);
+  // Items can be taken away while it's open: until they've been measured again, a page can still list one that's gone.
+  const shown = pages === null ? items.map((_, index) => index) : (pages[Math.min(page, pages.length - 1)] ?? []).filter((index) => index < items.length);
   const last = pages === null ? 0 : pages.length - 1;
   const turn = (by: 1 | -1) => {
     turned.current = by;

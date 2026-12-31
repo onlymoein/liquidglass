@@ -54,8 +54,9 @@ export function ConfirmationDialog({
       className={cx("lg-confirm", className)}
       open={open}
       onOpenChange={(next) => {
-        // Closing without choosing is what cancel is for.
-        if (!next && open) cancel?.onSelect?.([]);
+        // Closing without choosing is what cancel is for. A disabled one doesn't run, but the dialog
+        // still closes: cancel isn't shown, so nothing would say why it stayed.
+        if (!next && open && !cancel?.disabled) cancel?.onSelect?.([]);
         setOpen(next);
       }}
     >
@@ -72,6 +73,7 @@ export function ConfirmationDialog({
             type="button"
             className="lg-confirm-action"
             data-destructive={action.role === "destructive" ? "" : undefined}
+            disabled={action.disabled}
             onClick={() => {
               action.onSelect?.([]);
               setOpen(false);

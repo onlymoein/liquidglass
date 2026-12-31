@@ -44,6 +44,8 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
   // Cancel is the last pill, wherever the list has it.
   const ordered = cancel ? [...actions.filter((action) => action !== cancel), cancel] : actions;
   const dismiss = () => {
+    // As in an alert, a cancel that can't be chosen can't be reached by Escape or a tap outside either.
+    if (cancel?.disabled) return;
     cancel?.onSelect?.([]);
     setOpen(false);
   };
@@ -69,7 +71,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
   const move = (event: KeyboardEvent<HTMLDialogElement>) => {
     const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
     if (!keys.includes(event.key)) return;
-    const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".lg-action-sheet-action")];
+    const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".lg-action-sheet-action:not(:disabled)")];
     if (!rows.length) return;
     const at = rows.indexOf(document.activeElement as HTMLButtonElement);
     const next =
@@ -85,6 +87,7 @@ export function ActionSheet({ open: openProp, defaultOpen = false, onOpenChange,
       className="lg-alert-action lg-action-sheet-action"
       data-destructive={action.role === "destructive" ? "" : undefined}
       data-cancel={action === cancel ? "" : undefined}
+      disabled={action.disabled}
       onClick={() => {
         action.onSelect?.([]);
         setOpen(false);

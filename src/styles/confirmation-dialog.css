@@ -55,6 +55,12 @@
   color: var(--lg-destructive-ink);
 }
 
+.lg-confirm-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
 .lg-confirm-action:focus-visible {
   outline: 2px solid var(--lg-ring);
   outline-offset: -2px;

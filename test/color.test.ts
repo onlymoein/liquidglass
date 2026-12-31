@@ -15,7 +15,7 @@ import {
 
 test("reads the four hex forms, in either case", () => {
   expect(parseColor("#0af")).toEqual({ r: 0, g: 170, b: 255, a: 1 });
-  expect(parseColor("#0AF8")).toEqual({ r: 0, g: 170, b: 255, a: 0.53 });
+  expect(parseColor("#0AF8")).toEqual({ r: 0, g: 170, b: 255, a: 0.533 });
   expect(parseColor("#00aaff")).toEqual({ r: 0, g: 170, b: 255, a: 1 });
   expect(parseColor("#00AAFF80")).toEqual({ r: 0, g: 170, b: 255, a: 0.5 });
   expect(parseColor("  #fff  ")).toEqual({ r: 255, g: 255, b: 255, a: 1 });
@@ -92,4 +92,14 @@ test("the grid is greys, then rows of hues, and every cell is a hex colour", () 
   // The first hue column of each row after the greys is red-ish and never grey.
   const reds = grid.filter((_, index) => index >= GRID_COLUMNS && index % GRID_COLUMNS === 0).map((hex) => parseColor(hex)!);
   for (const { r, g, b } of reds) expect(r).toBeGreaterThan(Math.max(g, b) - 1);
+});
+
+test("every opacity a hex colour can have is read, written and styled without changing", () => {
+  for (let byte = 0; byte < 255; byte++) {
+    const hex = `#112233${byte.toString(16).padStart(2, "0")}`;
+    const color = parseColor(hex)!;
+    expect(formatColor(color)).toBe(hex);
+    const styled = Number(/\/ ([\d.]+)\)$/.exec(cssColor(color))![1]);
+    expect(Math.round(styled * 255), hex).toBe(byte);
+  }
 });
