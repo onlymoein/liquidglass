@@ -87,6 +87,48 @@ test("restyles only what changed in the backdrop, and what's inside it", async (
   expect(copied.getAttribute("data-state")).toBe("on");
 });
 
+const crowd = () => {
+  browse(firefox);
+  place(20, 20);
+  render(
+    <div>
+      <style>{".group[data-on] .b { color: rgb(255, 0, 0); }"}</style>
+      <div data-liquidglass-backdrop>
+        <div className="group">
+          <span className="a">A</span>
+          <span className="b">B</span>
+        </div>
+      </div>
+      <Glass />
+      <Glass />
+      <Glass />
+    </div>,
+  );
+  return () => [...document.querySelectorAll(".lg-glass-copy")].map((copy) => copy.querySelector<HTMLElement>(".b")!.style.color);
+};
+const red = "rgb(255, 0, 0)";
+
+test("reads a change to the backdrop once for all the glass over it", async () => {
+  const copied = crowd();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  // The clock stands still, so the frame has time for all of them however slow the machine.
+  vi.spyOn(performance, "now").mockReturnValue(performance.now());
+  const read = vi.spyOn(window, "getComputedStyle");
+  document.querySelector<HTMLElement>(".group")!.dataset.on = "";
+  await waitFor(() => expect(copied()).toEqual([red, red, red]));
+  expect(read.mock.calls.filter(([element]) => (element as Element).className === "b")).toHaveLength(1);
+});
+
+test("finishes restyling every copy when a frame has no time for it", async () => {
+  const copied = crowd();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  // Every look at the clock finds the frame's time used up.
+  let now = performance.now();
+  vi.spyOn(performance, "now").mockImplementation(() => (now += 50));
+  document.querySelector<HTMLElement>(".group")!.dataset.on = "";
+  await waitFor(() => expect(copied()).toEqual([red, red, red]));
+});
+
 test("restyles the copy when a theme set further up changes", async () => {
   browse(firefox);
   place(20, 20);

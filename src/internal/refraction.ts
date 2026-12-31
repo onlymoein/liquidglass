@@ -540,17 +540,32 @@ interface Copy {
   pairs: Map<Element, HTMLElement>;
 }
 
+type Styles = [name: string, value: string][];
+
+// An element's computed style, every property or only the named ones, without what a copy never takes.
+function readStyle(original: Element, names?: Iterable<string>): Styles {
+  const computed = getComputedStyle(original);
+  const styles: Styles = [];
+  for (const name of names ?? Array.from(computed)) if (!STILL.test(name)) styles.push([name, computed.getPropertyValue(name)]);
+  return styles;
+}
+
+// Several pieces of glass over the same backdrop each keep a copy of it, and a change to it has
+// all of them restyle in the same frame. They share that frame: each element's style is read
+// once for all of them, and what doesn't fit in the frame's time is left for when the page is idle.
+let shared = { time: -1, spent: 0, styles: new WeakMap<Element, Styles>() };
+function shareFrame(time: number): typeof shared {
+  if (shared.time !== time) shared = { time, spent: 0, styles: new WeakMap() };
+  return shared;
+}
+
 // Writes an element's computed style onto its copy: every property, or only
 // the named ones.
-function inline(original: Element, copy: HTMLElement, root: boolean, names?: Iterable<string>): void {
-  const computed = getComputedStyle(original);
-  const write = (name: string) => {
-    if (STILL.test(name) || (root && (ANIMATION.test(name) || name in PLACED || name === "width" || name === "height"))) return;
-    const value = computed.getPropertyValue(name);
+function inline(original: Element, copy: HTMLElement, root: boolean, names?: Iterable<string>, read = readStyle): void {
+  for (const [name, value] of read(original, names)) {
+    if (root && (ANIMATION.test(name) || name in PLACED || name === "width" || name === "height")) continue;
     if (copy.style.getPropertyValue(name) !== value) copy.style.setProperty(name, value);
-  };
-  if (names) for (const name of names) write(name);
-  else for (let i = 0; i < computed.length; i++) write(computed[i]!);
+  }
   if (!root) return;
   for (const [name, value] of Object.entries(PLACED)) copy.style.setProperty(name, value);
   copy.style.width = `${(original as HTMLElement).offsetWidth}px`;
@@ -740,46 +755,65 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
   let restyleFrame = 0;
   // Restyling everything, as after a resize or a change of theme, reads as much as copying, so
   // it's done a slice at a time while the page is idle. A copy on its way is styled already.
-  let whole = 0;
+  const waiting = new Set<Element>();
+  let slicing = false;
   let restyleLate = false;
-  const restyleAll = (pairs: [Element, HTMLElement][] = [...copy.pairs]) => {
-    const id = ++whole;
-    let next = 0;
-    const slice = (deadline?: IdleDeadline) => {
-      if (stopped || id !== whole) return;
-      // A copy that's started is styled from what the original was, part of it before this.
-      if (copying) return void (restyleLate = true);
-      if (refresh) return;
-      const until = performance.now() + SLICE_MS;
-      do {
-        const [original, target] = pairs[next++]!;
-        inline(original, target, original === source);
-      } while (next < pairs.length && performance.now() < until && (!deadline || deadline.timeRemaining() > 1));
-      if (next < pairs.length) return later(slice);
-      keepInStep(copy);
-      placed = "";
-      align();
-    };
+  const restyleLater = (originals: Iterable<Element>) => {
+    for (const original of originals) waiting.add(original);
+    if (slicing || !waiting.size) return;
+    slicing = true;
     later(slice);
   };
-  const flush = () => {
+  const slice = (deadline?: IdleDeadline) => {
+    slicing = false;
+    // A new copy is styled from what the original is now, and catches up with what changes
+    // while it's made, so there's nothing left to do for the old one.
+    if (stopped || refresh || copying) return waiting.clear();
+    const until = performance.now() + SLICE_MS;
+    for (const original of waiting) {
+      waiting.delete(original);
+      const target = copy.pairs.get(original);
+      if (target) inline(original, target, original === source);
+      if (performance.now() >= until || (deadline && deadline.timeRemaining() <= 1)) break;
+    }
+    if (waiting.size) return restyleLater([]);
+    keepInStep(copy);
+    placed = "";
+    align();
+  };
+  const restyleAll = () => {
+    // A copy that's started is styled from what the original was, part of it before this.
+    if (copying) restyleLate = true;
+    else restyleLater(copy.pairs.keys());
+  };
+  const flush = (time: number) => {
     restyleFrame = 0;
     const which = restyling;
     restyling = null;
     if (which === "all") restyleAll();
     else if (which) {
-      const pairs: [Element, HTMLElement][] = [];
+      const originals = new Set<Element>();
       for (const changed of which) {
         if (!changed.isConnected) continue;
-        for (const original of [changed, ...changed.querySelectorAll("*")]) {
-          const target = copy.pairs.get(original);
-          if (target) pairs.push([original, target]);
-        }
+        for (const original of [changed, ...changed.querySelectorAll("*")]) if (copy.pairs.has(original)) originals.add(original);
       }
       // A few elements are restyled at once; a class on the backdrop itself restyles all of it,
       // which is done in slices like any restyle that large.
-      if (pairs.length > AT_ONCE) return restyleAll(pairs);
-      for (const [original, target] of pairs) inline(original, target, original === source);
+      if (originals.size > AT_ONCE) return restyleLater(originals);
+      const frame = shareFrame(time);
+      const read = (original: Element) => {
+        const styles = frame.styles.get(original) ?? readStyle(original);
+        frame.styles.set(original, styles);
+        return styles;
+      };
+      for (const original of originals) {
+        if (frame.spent >= SLICE_MS) break;
+        const start = performance.now();
+        inline(original, copy.pairs.get(original)!, original === source, undefined, read);
+        originals.delete(original);
+        frame.spent += performance.now() - start;
+      }
+      restyleLater(originals);
     }
     keepInStep(copy);
     placed = "";
@@ -861,11 +895,12 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
         content = true;
         continue;
       }
+      // A copy being made may hold elements the one that's up doesn't.
+      copying?.add(record.target as Element);
       const target = copy.pairs.get(record.target as Element);
       if (!target) continue;
       // Whatever changed, the element and what's in it may look different now.
       restyleSoon(record.target as Element);
-      copying?.add(record.target as Element);
       if (name === "id" || name === "style" || name === MARK) continue;
       const value = (record.target as Element).getAttribute(name!);
       if (value === null) target.removeAttribute(name!);
