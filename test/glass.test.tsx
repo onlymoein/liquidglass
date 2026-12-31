@@ -92,7 +92,7 @@ const crowd = () => {
   place(20, 20);
   render(
     <div>
-      <style>{".group[data-on] .b { color: rgb(255, 0, 0); }"}</style>
+      <style>{".group[data-on] .b { color: rgb(255, 0, 0); } .group[data-on='blue'] .b { color: rgb(0, 0, 255); }"}</style>
       <div data-liquidglass-backdrop>
         <div className="group">
           <span className="a">A</span>
@@ -117,6 +117,20 @@ test("reads a change to the backdrop once for all the glass over it", async () =
   document.querySelector<HTMLElement>(".group")!.dataset.on = "";
   await waitFor(() => expect(copied()).toEqual([red, red, red]));
   expect(read.mock.calls.filter(([element]) => (element as Element).className === "b")).toHaveLength(1);
+});
+
+test("follows a second change when the browser gives two frames the same time", async () => {
+  // Firefox rounds frame times when it resists fingerprinting.
+  vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((callback) => setTimeout(() => callback(1000), 5) as unknown as number);
+  const copied = crowd();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  vi.spyOn(performance, "now").mockReturnValue(performance.now());
+  const group = document.querySelector<HTMLElement>(".group")!;
+  group.dataset.on = "";
+  await waitFor(() => expect(copied()).toEqual([red, red, red]));
+  group.dataset.on = "blue";
+  const blue = "rgb(0, 0, 255)";
+  await waitFor(() => expect(copied()).toEqual([blue, blue, blue]));
 });
 
 test("finishes restyling every copy when a frame has no time for it", async () => {

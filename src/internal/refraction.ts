@@ -553,10 +553,23 @@ function readStyle(original: Element, names?: Iterable<string>): Styles {
 // Several pieces of glass over the same backdrop each keep a copy of it, and a change to it has
 // all of them restyle in the same frame. They share that frame: each element's style is read
 // once for all of them, and what doesn't fit in the frame's time is left for when the page is idle.
-let shared = { time: -1, spent: 0, styles: new WeakMap<Element, Styles>() };
-function shareFrame(time: number): typeof shared {
-  if (shared.time !== time) shared = { time, spent: 0, styles: new WeakMap() };
-  return shared;
+interface Frame {
+  spent: number;
+  styles: Map<Element, Styles>;
+}
+type Flush = (frame: Frame) => void;
+let due: Set<Flush> | null = null;
+function nextFrame(flush: Flush): void {
+  if (!due) {
+    due = new Set();
+    requestAnimationFrame(() => {
+      const flushes = due!;
+      due = null;
+      const frame: Frame = { spent: 0, styles: new Map() };
+      for (const each of flushes) each(frame);
+    });
+  }
+  due.add(flush);
 }
 
 // Writes an element's computed style onto its copy: every property, or only
@@ -752,7 +765,6 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
   // changing what it holds. Every computed property of every element is read, so it's done at
   // most once a frame, and a change to one element restyles only it and what's inside it.
   let restyling: Set<Element> | "all" | null = null;
-  let restyleFrame = 0;
   // Restyling everything, as after a resize or a change of theme, reads as much as copying, so
   // it's done a slice at a time while the page is idle. A copy on its way is styled already.
   const waiting = new Set<Element>();
@@ -786,8 +798,8 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
     if (copying) restyleLate = true;
     else restyleLater(copy.pairs.keys());
   };
-  const flush = (time: number) => {
-    restyleFrame = 0;
+  const flush = (frame: Frame) => {
+    if (stopped) return;
     const which = restyling;
     restyling = null;
     if (which === "all") restyleAll();
@@ -800,7 +812,6 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
       // A few elements are restyled at once; a class on the backdrop itself restyles all of it,
       // which is done in slices like any restyle that large.
       if (originals.size > AT_ONCE) return restyleLater(originals);
-      const frame = shareFrame(time);
       const read = (original: Element) => {
         const styles = frame.styles.get(original) ?? readStyle(original);
         frame.styles.set(original, styles);
@@ -825,7 +836,7 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
       restyling ??= new Set();
       restyling.add(what);
     }
-    restyleFrame ||= requestAnimationFrame(flush);
+    nextFrame(flush);
   };
   const follow = () => restyleSoon("all");
 
@@ -970,7 +981,6 @@ function copyBackdrop(element: HTMLElement, source: HTMLElement): () => void {
     stopped = true;
     cancelAnimationFrame(tick);
     cancelAnimationFrame(refresh);
-    cancelAnimationFrame(restyleFrame);
     shown?.disconnect();
     source.removeEventListener("transitionrun", begin);
     source.removeEventListener("animationstart", begin);
